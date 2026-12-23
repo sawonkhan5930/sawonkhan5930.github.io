@@ -15,8 +15,7 @@ const PROJECTS = [
     details:
       "Led the design and development of an autonomous field-marking robot integrating mechanical design, embedded electronics, sensors, and Bluetooth mobile app control. Modeled the full chassis, steering linkage, wheel mounts, and motor mounts in SolidWorks, paired with Arduino-based motor control and IR sensors.",
     images: [
-      "./assets/projects/fm-bot-cover.png",
-      "./assets/projects/fm-bot.png"
+      "./assets/projects/fm-bot-main.jpg"
     ],
     alt: "SolidWorks 3D assembly of the FM Bot autonomous field-marking robot",
     tags: ["SolidWorks", "Arduino", "IR Sensors", "Bluetooth", "Project Lead"],
