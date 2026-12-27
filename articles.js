@@ -91,7 +91,7 @@ function updateStats() {
 
 function renderPosterGrid() {
   if (!articles.length) {
-    containerEl.innerHTML = `<div class="empty-state">No articles published yet. Click <strong>Write / Publish</strong> to add your first one.</div>`;
+    containerEl.innerHTML = `<div class="empty-state">No Diary/Blog posts published yet. Click <strong>Write / Publish</strong> to add your first one.</div>`;
     return;
   }
 
@@ -100,14 +100,15 @@ function renderPosterGrid() {
       const coverSafe = safeUrl(a.cover);
       const media = coverSafe
         ? `<img src="${escapeHtml(coverSafe)}" alt="${escapeHtml(a.coverAlt || a.title)}" loading="lazy" />`
-        : `<div class="poster-placeholder">${escapeHtml(a.code || "ARTICLE")}</div>`;
+        : `<div class="row-placeholder">${escapeHtml(a.code || "POST")}</div>`;
 
       return `
-        <a class="article-poster" href="${articleUrl(a.slug)}" target="_blank" rel="noopener noreferrer" aria-label="Open article: ${escapeHtml(a.title)}">
-          <div class="poster-media">${media}</div>
-          <div class="poster-title-band">
+        <a class="article-row-card" href="${articleUrl(a.slug)}" target="_blank" rel="noopener noreferrer" aria-label="Open post: ${escapeHtml(a.title)}">
+          <div class="row-media">${media}</div>
+          <div class="row-title">
             <h2>${escapeHtml(a.title)}</h2>
           </div>
+          <span class="row-arrow" aria-hidden="true">↗</span>
         </a>
       `;
     })

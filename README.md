@@ -13,7 +13,7 @@ Published via GitHub Pages at: **https://emdadulislam.online/** (`https://sawonk
 - **Experience, Education & Recognition** — Industrial internship at Rama Steel Forge, freelance CAD design, Autonomous Field-Marking Robot leadership, education, and honors.
 - **Technical Stack & Skills** — CAD & Mechanical Engineering, Automation & Robotics, AI & Digital Tools, Expertise, and Languages.
 - **Services & Pricing** — Product & Manufacturing Design, Die/Punch & Setup Design, Floor Plan & CAD Layout, 3D Visualisation, Notion Consultation, and Custom Notion Workspace.
-- **Articles & Built-In Publish Studio** (`articles.html`) — Dedicated Markdown-powered journal with category filtering, search, shareable `#slug` URLs, live preview, cover image uploads, and one-click publishing via the GitHub API (see [articles/HOW_TO_PUBLISH.md](articles/HOW_TO_PUBLISH.md)).
+- **Diary/Blog & Built-In Publish Studio** (`articles.html`) — Dedicated Markdown-powered Diary/Blog with narrow horizontal cards, standalone `article.html` reader windows, live preview, cover photo uploads, and one-click publishing via the GitHub API (see [articles/HOW_TO_PUBLISH.md](articles/HOW_TO_PUBLISH.md)).
 - **Direct Contact** — Pre-filled Email & WhatsApp inquiry composer plus LinkedIn, Facebook, and GitHub channels.
 
 ## Tech Stack
