@@ -202,10 +202,10 @@
   z-index: 15;
 }
 
-/* Portrait Hub shifted right & enlarged for clean open balance */
+/* Portrait Hub shifted further right for generous gap from full project card */
 .avatar-stack {
   position: absolute;
-  left: 65%;
+  left: 69%;
   top: 43%;
   transform: translate(-50%, -50%);
   display: flex;
@@ -213,6 +213,7 @@
   align-items: center;
   z-index: 12;
   pointer-events: none;
+  will-change: transform;
 }
 
 .avatar-figure {
@@ -284,11 +285,11 @@
   pointer-events: none;
 }
 
-/* Base size = full spotlight card on the left at scale(1.0) */
+/* Base size = full spotlight card on the left at scale(1.0) — slightly trimmer for extra breathing room */
 .drag-card {
   position: absolute;
-  width: 340px;
-  height: 214px;
+  width: 316px;
+  height: 200px;
   left: 0;
   top: 0;
   padding: 8px;
@@ -387,9 +388,9 @@
    --------------------------------------------------------- */
 .spotlight-details {
   position: absolute;
-  left: 14px;
-  top: 344px;
-  width: 356px;
+  left: 10px;
+  top: 332px;
+  width: 330px;
   z-index: 30;
 }
 

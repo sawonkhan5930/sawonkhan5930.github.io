@@ -14,6 +14,7 @@
 
   const cardsLayer = document.getElementById("drag-cards-layer");
   const orbitSvg = document.getElementById("orbit-svg");
+  const avatarStack = document.querySelector(".avatar-stack");
   const particleCanvas = document.getElementById("orbit-particles");
   const pCtx = particleCanvas ? particleCanvas.getContext("2d") : null;
   const spotlightKicker = document.getElementById("spotlight-kicker");
@@ -452,11 +453,19 @@
       const { ox, oy, rx, ry, w, h } = lastOrbit;
       pCtx.clearRect(0, 0, w, h);
 
-      // Compute velocity from pos change so BOTH dragging and snapping energize the cloud!
+      // Compute velocity from pos change so BOTH dragging and snapping energize the cloud + gently sway portrait!
       const rawVel = pos - lastPosForVel;
       lastPosForVel = pos;
       dragVel = dragVel * 0.86 + rawVel * 0.45;
       const energy = Math.min(1, Math.abs(dragVel) * 18);
+
+      // Subtle living portrait sway while dragging projects
+      if (avatarStack) {
+        const shiftX = Math.max(-18, Math.min(18, dragVel * 140));
+        const shiftY = Math.max(-8, Math.min(8, Math.abs(dragVel) * -55));
+        const tilt = Math.max(-3.2, Math.min(3.2, dragVel * 26));
+        avatarStack.style.transform = `translate(calc(-50% + ${shiftX.toFixed(2)}px), calc(-50% + ${shiftY.toFixed(2)}px)) rotate(${tilt.toFixed(2)}deg)`;
+      }
 
       const tNow = performance.now() * 0.001;
       for (let i = 0; i < particles.length; i++) {
@@ -516,11 +525,11 @@
         el.classList.toggle("is-active", idx === nearest && dist < 0.42);
       });
     } else {
-      // Generous TRUE circular/elliptical orbit centered cleanly around the enlarged right-shifted portrait
-      const rx = Math.min(315, w * 0.345);
-      const ry = Math.min(188, h * 0.345);
-      const ox = Math.max(rx + 28, Math.min(w - rx - 34, w * 0.65));
-      const oy = 220;
+      // Generous TRUE circular/elliptical orbit centered cleanly around the portrait with wider gap from full left card
+      const rx = Math.min(332, w * 0.365);
+      const ry = Math.min(190, h * 0.348);
+      const ox = Math.max(rx + 18, Math.min(w - rx - 22, w * 0.69));
+      const oy = 212;
 
       drawOrbitSvg(ox, oy, rx, ry, w, h);
 
@@ -728,7 +737,8 @@
     if (!isDragging) return;
     const dx = e.clientX - dragStartX;
     if (Math.abs(dx) > 6) dragMoved = true;
-    pos = dragStartPos - dx / DRAG_SENSITIVITY;
+    // Natural drag direction fixed: dragging right (+) rolls ring right, dragging left (-) rolls left!
+    pos = dragStartPos + dx / DRAG_SENSITIVITY;
     layoutCards();
   });
 

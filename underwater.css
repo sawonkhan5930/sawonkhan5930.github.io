@@ -1,0 +1,165 @@
+/* =========================================================
+   EMDADUL DYNAMICS — Full-Page Subtle Underwater Ambience
+   - Soft animated caustic light tint (keeps all text razor-sharp)
+   - Gentle rising translucent micro-bubbles canvas
+   - Subtle continuous buoyant sway/shake on key elements
+   ========================================================= */
+
+/* Subtle caustic wash blended cleanly over the entire page */
+body.underwater-mode::before {
+  content: "";
+  position: fixed;
+  inset: -20%;
+  pointer-events: none;
+  z-index: 90;
+  background:
+    radial-gradient(ellipse 46% 36% at 22% 18%, rgba(56, 189, 248, 0.085) 0%, transparent 70%),
+    radial-gradient(ellipse 52% 40% at 78% 28%, rgba(14, 165, 233, 0.075) 0%, transparent 72%),
+    radial-gradient(ellipse 58% 42% at 50% 82%, rgba(6, 182, 212, 0.07) 0%, transparent 70%);
+  animation: causticDrift 14s ease-in-out infinite alternate;
+}
+
+/* Soft horizontal ripple shimmer across viewport */
+body.underwater-mode::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 89;
+  background:
+    linear-gradient(180deg, rgba(14, 116, 144, 0.055) 0%, rgba(56, 189, 248, 0.015) 35%, rgba(8, 145, 178, 0.05) 100%);
+  mix-blend-mode: multiply;
+}
+
+.underwater-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 88;
+}
+
+@keyframes causticDrift {
+  0%   { transform: translate3d(-2%, -1.5%, 0) scale(1) rotate(-0.8deg); opacity: 0.72; }
+  50%  { transform: translate3d(2%, 1.2%, 0) scale(1.04) rotate(0.6deg); opacity: 1; }
+  100% { transform: translate3d(-1.5%, 2%, 0) scale(1.02) rotate(-0.4deg); opacity: 0.8; }
+}
+
+/* Subtle organic buoyant sway ("underwater current") */
+@keyframes buoyFloatA {
+  0%   { transform: translate3d(0px, 0px, 0) rotate(0deg); }
+  25%  { transform: translate3d(1.5px, -2.5px, 0) rotate(0.28deg); }
+  50%  { transform: translate3d(-1px, -4px, 0) rotate(-0.22deg); }
+  75%  { transform: translate3d(-1.8px, -1.2px, 0) rotate(0.18deg); }
+  100% { transform: translate3d(0px, 0px, 0) rotate(0deg); }
+}
+
+@keyframes buoyFloatB {
+  0%   { transform: translate3d(0px, 0px, 0) rotate(0deg); }
+  33%  { transform: translate3d(-1.8px, 2.2px, 0) rotate(-0.26deg); }
+  66%  { transform: translate3d(1.6px, -2.2px, 0) rotate(0.28deg); }
+  100% { transform: translate3d(0px, 0px, 0) rotate(0deg); }
+}
+
+@keyframes buoySwayTiny {
+  0%, 100% { transform: translate3d(0px, 0px, 0) rotate(0deg); }
+  50%      { transform: translate3d(1.2px, -1.8px, 0) rotate(0.2deg); }
+}
+
+/* Apply gentle continuous living motion across the whole page */
+.avatar-figure {
+  animation: buoyFloatA 5.6s ease-in-out infinite;
+}
+
+.avatar-title-block {
+  animation: buoyFloatB 6.8s ease-in-out infinite;
+}
+
+.spotlight-details {
+  animation: buoySwayTiny 6.2s ease-in-out infinite;
+}
+
+.discipline-roller-wrap {
+  animation: buoyFloatB 7.4s ease-in-out infinite;
+}
+
+.notice-board-zone {
+  animation: buoyFloatA 6.4s ease-in-out infinite;
+}
+
+/* Stagger subtle float across lower page cards & sections */
+.spec-item:nth-child(odd),
+.niche-item:nth-child(odd),
+.skill-panel:nth-child(odd),
+.edu-card:nth-child(odd),
+.awards-list li:nth-child(odd) {
+  animation: buoyFloatA 7.2s ease-in-out infinite;
+}
+
+.spec-item:nth-child(even),
+.niche-item:nth-child(even),
+.skill-panel:nth-child(even),
+.edu-card:nth-child(even),
+.awards-list li:nth-child(even) {
+  animation: buoyFloatB 8.1s ease-in-out infinite;
+}
+
+.project-card,
+.service-card,
+.channel-card,
+.contact-form,
+.timeline-item {
+  animation: buoySwayTiny 7.8s ease-in-out infinite;
+}
+
+.project-card:nth-child(2n),
+.service-card:nth-child(2n),
+.channel-card:nth-child(2n) {
+  animation-delay: -2.4s;
+  animation-duration: 8.6s;
+}
+
+.project-card:nth-child(3n),
+.service-card:nth-child(3n) {
+  animation-delay: -4.1s;
+  animation-duration: 6.9s;
+}
+
+/* Keep interactive hover crisp & responsive */
+.project-card:hover,
+.service-card:hover,
+.channel-card:hover,
+.niche-item:hover {
+  animation-play-state: paused;
+}
+
+/* Subtle cool glass tint inside hero backdrop */
+.hero-3d-stage {
+  background:
+    radial-gradient(ellipse 66% 58% at 66% 38%, rgba(240, 251, 255, 0.92) 0%, rgba(235, 245, 248, 0.72) 55%, rgba(220, 236, 242, 0.88) 100%) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.underwater-mode::before,
+  .avatar-figure,
+  .avatar-title-block,
+  .spotlight-details,
+  .discipline-roller-wrap,
+  .notice-board-zone,
+  .spec-item,
+  .niche-item,
+  .skill-panel,
+  .edu-card,
+  .awards-list li,
+  .project-card,
+  .service-card,
+  .channel-card,
+  .contact-form,
+  .timeline-item {
+    animation: none !important;
+  }
+  .underwater-canvas {
+    display: none;
+  }
+}
