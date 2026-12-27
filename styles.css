@@ -1281,6 +1281,44 @@ button, input, select, textarea {
 }
 
 /* =========================================================
+   Journal / Articles Teaser Band
+   ========================================================= */
+.journal-band {
+  background: var(--bg-alt);
+  border-bottom: 1px solid var(--line);
+  padding: 3.5rem 0;
+}
+
+.journal-inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 2rem;
+  flex-wrap: wrap;
+}
+
+.journal-inner h2 {
+  font-family: var(--font-display);
+  font-size: clamp(1.55rem, 2.6vw, 2.15rem);
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  margin: 0 0 0.45rem;
+}
+
+.journal-inner p {
+  margin: 0;
+  color: var(--ink-soft);
+  max-width: 52ch;
+  font-size: 0.96rem;
+}
+
+.journal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+/* =========================================================
    Contact Section
    ========================================================= */
 .contact-grid {

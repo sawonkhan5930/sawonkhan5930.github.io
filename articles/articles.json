@@ -1,0 +1,32 @@
+[
+  {
+    "code": "ART-01",
+    "slug": "inside-fm-bot-autonomous-field-marking-robot",
+    "title": "Inside FM Bot: Designing an Autonomous Field-Marking Robot with SolidWorks & Arduino",
+    "category": "Robotics & Mechatronics",
+    "date": "2026-12-20",
+    "author": "Emdadul Islam Shawan",
+    "readTime": "4 min read",
+    "featured": true,
+    "cover": "./assets/projects/fm-bot-main.jpg",
+    "coverAlt": "SolidWorks 3D assembly of the FM Bot autonomous field-marking robot",
+    "excerpt": "How we integrated SolidWorks mechanical design, Arduino motor control, IR sensing, and Bluetooth mobile app control to build a field-marking robot from scratch.",
+    "tags": ["SolidWorks", "Arduino", "Mechatronics", "IR Sensors", "Bluetooth"],
+    "file": "./articles/posts/inside-fm-bot-autonomous-field-marking-robot.md"
+  },
+  {
+    "code": "ART-02",
+    "slug": "pfmea-control-plans-kaizen-steel-forge",
+    "title": "PFMEA, Control Plans & Kaizen: Quality Engineering Lessons from a Steel Forge",
+    "category": "Mechanical & CAD",
+    "date": "2026-12-10",
+    "author": "Emdadul Islam Shawan",
+    "readTime": "4 min read",
+    "featured": false,
+    "cover": "./assets/projects/l-bending-die.png",
+    "coverAlt": "3D visualization of an L-bending sheet-metal die-punch tooling setup",
+    "excerpt": "Practical takeaways from maintaining engineering documentation, running Ishikawa root cause analysis, and inspecting die-forged parts on the shop floor.",
+    "tags": ["PFMEA", "Control Plans", "Kaizen", "Root Cause Analysis", "Die Design"],
+    "file": "./articles/posts/pfmea-control-plans-kaizen-steel-forge.md"
+  }
+]

@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Articles — EMDADUL DYNAMICS | Engineering Notes, Robotics &amp; AI</title>
+  <meta name="description" content="Articles and engineering notes by Emdadul Islam Shawan on mechanical CAD, die design, robotics, mechatronics, automation, and AI workflows." />
+  <meta name="theme-color" content="#F6F5F1" />
+
+  <!-- Open Graph / Social Sharing -->
+  <meta property="og:title" content="Articles — EMDADUL DYNAMICS" />
+  <meta property="og:description" content="Engineering notes, CAD case studies, robotics builds, and AI automation essays by Emdadul Islam Shawan." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://emdadulislam.online/articles.html" />
+  <meta property="og:image" content="https://emdadulislam.online/assets/portrait.jpg" />
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23111315'/%3E%3Cpath d='M16 18h20v6H23v6h11v6H23v6h14v6H16V18zm24 0h4c7.7 0 12 4.8 12 15s-4.3 15-12 15h-4V18zm7 24c3.4 0 5-2.6 5-9s-1.6-9-5-9v18z' fill='%23F6F5F1'/%3E%3Ccircle cx='52' cy='12' r='4' fill='%238B2635'/%3E%3C/svg%3E" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./articles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <!-- Header -->
+  <header class="site-header" id="top">
+    <div class="container header-inner">
+      <a class="brand" href="./index.html" aria-label="EMDADUL DYNAMICS home">
+        <span class="brand-mark" aria-hidden="true">ED</span>
+        <span class="brand-text">
+          <strong>EMDADUL DYNAMICS</strong>
+          <span class="brand-sub">ENG // AI // CAD</span>
+        </span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a href="./index.html#about">About</a>
+        <a href="./index.html#projects">Projects</a>
+        <a href="./index.html#experience">Experience</a>
+        <a href="./index.html#services">Services</a>
+        <a href="./articles.html" class="nav-active" aria-current="page">Articles</a>
+        <a href="./index.html#contact" class="nav-cta">Contact</a>
+      </nav>
+
+      <button class="menu-toggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobile-menu">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+
+    <div class="mobile-menu" id="mobile-menu" hidden>
+      <a href="./index.html#about">About</a>
+      <a href="./index.html#projects">Projects</a>
+      <a href="./index.html#experience">Experience</a>
+      <a href="./index.html#services">Services</a>
+      <a href="./articles.html">Articles</a>
+      <a href="./index.html#contact">Contact</a>
+      <button type="button" class="mobile-write-btn" id="mobile-open-studio">Write / Publish Article</button>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- Articles Hero -->
+    <section class="articles-hero blueprint-bg">
+      <div class="container articles-hero-inner">
+        <div>
+          <p class="hero-eyebrow mono">JOURNAL // EMDADUL DYNAMICS</p>
+          <h1>Engineering notes <span class="accent-text">&amp;</span> AI articles.</h1>
+          <p class="hero-lead">
+            Field notes on mechanical CAD, die &amp; punch tooling, robotics builds, quality engineering,
+            and AI-powered workflows. Publish new articles anytime directly from the built-in Studio.
+          </p>
+        </div>
+
+        <div class="articles-hero-actions">
+          <button type="button" class="btn btn-primary" id="open-studio-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            <span>Write / Publish</span>
+          </button>
+          <a href="./index.html" class="btn btn-secondary">← Back to Portfolio</a>
+        </div>
+      </div>
+
+      <div class="container">
+        <div class="articles-stats mono">
+          <span><strong id="stat-count">0</strong> PUBLISHED</span>
+          <span><strong id="stat-categories">0</strong> TOPICS</span>
+          <span>UPDATED <strong id="stat-updated">—</strong></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Controls & Feed -->
+    <section class="section" id="articles-feed">
+      <div class="container">
+        <div class="articles-toolbar">
+          <div class="filter-bar" id="category-filters" role="tablist" aria-label="Filter articles by topic"></div>
+
+          <div class="search-wrap">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+            <input type="search" id="article-search" placeholder="Search articles, tags..." aria-label="Search articles" />
+          </div>
+        </div>
+
+        <div id="articles-container" class="articles-grid" aria-live="polite">
+          <div class="loading-state mono">Loading articles...</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>EMDADUL DYNAMICS</strong>
+        <p class="mono">Emdadul Islam Shawan &middot; Barishal, Bangladesh</p>
+      </div>
+      <div class="footer-links mono">
+        <a href="./index.html">Portfolio</a>
+        <a href="./assets/EMDADUL_ISLAM_SHAWAN_RESUME.pdf" target="_blank" rel="noopener noreferrer">Resume</a>
+        <a href="https://github.com/sawonkhan5930/sawonkhan5930.github.io" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="#top">Top ↑</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Full Article Reader Modal -->
+  <div class="reader-backdrop" id="article-reader" hidden role="dialog" aria-modal="true" aria-labelledby="reader-title">
+    <article class="reader-shell">
+      <header class="reader-topbar">
+        <button type="button" class="btn btn-secondary btn-sm" id="reader-close">← All Articles</button>
+        <div class="reader-topbar-actions">
+          <button type="button" class="btn btn-secondary btn-sm" id="reader-copy-link">Copy Link</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="reader-edit-btn">Edit in Studio</button>
+        </div>
+      </header>
+
+      <div class="reader-content">
+        <div class="reader-meta mono">
+          <span id="reader-code">ART-01</span>
+          <span id="reader-category">CATEGORY</span>
+          <span id="reader-date">DATE</span>
+          <span id="reader-readtime">4 min read</span>
+        </div>
+
+        <h2 id="reader-title">Article Title</h2>
+        <p class="reader-excerpt" id="reader-excerpt"></p>
+
+        <div class="reader-author">
+          <img src="./assets/portrait.jpg" alt="Emdadul Islam Shawan" width="44" height="44" />
+          <div>
+            <strong id="reader-author-name">Emdadul Islam Shawan</strong>
+            <span class="mono">Mechanical Engineer &amp; AI Generalist</span>
+          </div>
+        </div>
+
+        <div class="reader-cover-wrap" id="reader-cover-wrap" hidden>
+          <img id="reader-cover" src="" alt="" />
+        </div>
+
+        <div class="article-prose" id="reader-body"></div>
+
+        <div class="reader-tags" id="reader-tags"></div>
+
+        <nav class="reader-nav" aria-label="Adjacent articles">
+          <button type="button" class="btn btn-secondary btn-sm" id="reader-prev">← Previous Article</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="reader-next">Next Article →</button>
+        </nav>
+      </div>
+    </article>
+  </div>
+
+  <!-- Publish Studio Modal -->
+  <div class="studio-backdrop" id="publish-studio" hidden role="dialog" aria-modal="true" aria-labelledby="studio-heading">
+    <div class="studio-shell">
+      <header class="studio-header">
+        <div>
+          <span class="mono studio-kicker">PUBLISHING STUDIO // GIT-BACKED CMS</span>
+          <h2 id="studio-heading">Write &amp; Publish an Article</h2>
+        </div>
+        <button type="button" class="modal-close studio-close" id="studio-close" aria-label="Close Publish Studio">✕</button>
+      </header>
+
+      <div class="studio-tabs" role="tablist" aria-label="Studio mode">
+        <button type="button" class="studio-tab active" data-tab="write" role="tab" aria-selected="true">Write / Edit</button>
+        <button type="button" class="studio-tab" data-tab="preview" role="tab" aria-selected="false">Live Preview</button>
+        <button type="button" class="studio-tab" data-tab="manage" role="tab" aria-selected="false">GitHub &amp; Manage</button>
+      </div>
+
+      <!-- Tab: Write / Edit -->
+      <div class="studio-panel active" id="panel-write">
+        <div class="studio-form-grid">
+          <div class="field span-2">
+            <label for="art-title">Article Title *</label>
+            <input id="art-title" type="text" placeholder="e.g. Designing a Progressive Die in SolidWorks" required />
+          </div>
+
+          <div class="field">
+            <label for="art-slug">URL Slug * <span class="hint mono">(#slug)</span></label>
+            <input id="art-slug" type="text" placeholder="designing-progressive-die-solidworks" />
+          </div>
+
+          <div class="field">
+            <label for="art-category">Category *</label>
+            <select id="art-category">
+              <option value="Mechanical & CAD">Mechanical &amp; CAD</option>
+              <option value="Robotics & Mechatronics">Robotics &amp; Mechatronics</option>
+              <option value="AI & Automation">AI &amp; Automation</option>
+              <option value="Architectural Design">Architectural Design</option>
+              <option value="Systems & Productivity">Systems &amp; Productivity</option>
+              <option value="Career & Learning">Career &amp; Learning</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="art-date">Publish Date</label>
+            <input id="art-date" type="date" />
+          </div>
+
+          <div class="field">
+            <label for="art-tags">Tags <span class="hint mono">(comma-separated)</span></label>
+            <input id="art-tags" type="text" placeholder="SolidWorks, Die Design, DFM" />
+          </div>
+
+          <div class="field span-2">
+            <label for="art-excerpt">Short Excerpt * <span class="hint mono">(shown on card &amp; share preview)</span></label>
+            <textarea id="art-excerpt" rows="2" placeholder="A concise 1–2 sentence summary of what readers will learn..."></textarea>
+          </div>
+
+          <div class="field">
+            <label for="art-cover-url">Cover Image URL <span class="hint mono">(optional)</span></label>
+            <input id="art-cover-url" type="text" placeholder="./assets/projects/... or https://..." />
+          </div>
+
+          <div class="field">
+            <label for="art-cover-file">Or Upload Cover Image <span class="hint mono">(PNG/JPG/WebP)</span></label>
+            <input id="art-cover-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" />
+          </div>
+
+          <div class="field span-2 cover-opts">
+            <label class="checkbox-label">
+              <input type="checkbox" id="art-featured" />
+              <span>Mark as Featured article (highlighted at top)</span>
+            </label>
+            <span class="mono draft-indicator" id="draft-status">Draft auto-saved locally</span>
+          </div>
+
+          <div class="field span-2">
+            <div class="editor-head">
+              <label for="art-body">Article Content (Markdown) *</label>
+              <div class="md-toolbar" aria-label="Markdown formatting toolbar">
+                <button type="button" data-md="h2" title="Heading 2">H2</button>
+                <button type="button" data-md="h3" title="Heading 3">H3</button>
+                <button type="button" data-md="bold" title="Bold"><strong>B</strong></button>
+                <button type="button" data-md="italic" title="Italic"><em>I</em></button>
+                <button type="button" data-md="quote" title="Quote">“”</button>
+                <button type="button" data-md="list" title="Bullet list">• List</button>
+                <button type="button" data-md="code" title="Code block">{ }</button>
+                <button type="button" data-md="link" title="Link">Link</button>
+                <button type="button" data-md="image" title="Image">Img</button>
+              </div>
+            </div>
+            <textarea id="art-body" class="md-textarea" rows="12" placeholder="## Start your article here&#10;&#10;Write in **Markdown** — headings, lists, quotes, code blocks, images, and links all work automatically."></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab: Live Preview -->
+      <div class="studio-panel" id="panel-preview" hidden>
+        <div class="preview-card">
+          <div class="reader-meta mono" id="preview-meta"></div>
+          <h2 id="preview-title">Untitled Article</h2>
+          <p class="reader-excerpt" id="preview-excerpt"></p>
+          <div class="reader-cover-wrap" id="preview-cover-wrap" hidden>
+            <img id="preview-cover" src="" alt="" />
+          </div>
+          <div class="article-prose" id="preview-body"></div>
+        </div>
+      </div>
+
+      <!-- Tab: GitHub & Manage -->
+      <div class="studio-panel" id="panel-manage" hidden>
+        <div class="studio-section-box">
+          <h3>1. Connect GitHub for One-Click Publishing</h3>
+          <p class="muted-text">
+            Enter a fine-grained GitHub Personal Access Token scoped <strong>only</strong> to
+            <code>sawonkhan5930/sawonkhan5930.github.io</code> with <strong>Contents: Read and write</strong> permission.
+            Your token stays strictly inside your own browser and is sent only to <code>api.github.com</code>.
+          </p>
+          <p class="muted-text">
+            <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer" class="text-link mono">
+              Create fine-grained token on GitHub ↗
+            </a>
+          </p>
+
+          <div class="studio-form-grid compact">
+            <div class="field">
+              <label for="gh-repo">Repository</label>
+              <input id="gh-repo" type="text" value="sawonkhan5930/sawonkhan5930.github.io" />
+            </div>
+            <div class="field">
+              <label for="gh-branch">Branch</label>
+              <input id="gh-branch" type="text" value="main" />
+            </div>
+            <div class="field span-2">
+              <label for="gh-token">GitHub Personal Access Token</label>
+              <div class="token-row">
+                <input id="gh-token" type="password" placeholder="github_pat_..." autocomplete="off" />
+                <button type="button" class="btn btn-secondary btn-sm" id="gh-verify-btn">Verify</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="gh-clear-btn">Clear</button>
+              </div>
+            </div>
+            <div class="field span-2">
+              <label class="checkbox-label">
+                <input type="checkbox" id="gh-remember" />
+                <span>Remember token in this browser (only use on your personal device)</span>
+              </label>
+              <p class="mono gh-status" id="gh-status"></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="studio-section-box">
+          <h3>2. Export Manually (No Token Needed)</h3>
+          <p class="muted-text">
+            Download the Markdown file and updated <code>articles.json</code>, then upload them to
+            <code>articles/posts/</code> and <code>articles/articles.json</code> on GitHub.
+          </p>
+          <div class="export-actions">
+            <button type="button" class="btn btn-secondary btn-sm" id="export-md-btn">Download .md file</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="export-json-btn">Download articles.json</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="copy-json-btn">Copy Entry JSON</button>
+            <a href="https://github.com/sawonkhan5930/sawonkhan5930.github.io/tree/main/articles" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">Open GitHub Folder ↗</a>
+          </div>
+        </div>
+
+        <div class="studio-section-box">
+          <h3>3. Manage Published Articles</h3>
+          <div id="manage-list" class="manage-list"></div>
+        </div>
+      </div>
+
+      <footer class="studio-footer">
+        <div class="studio-footer-left">
+          <button type="button" class="btn btn-ghost btn-sm" id="studio-reset-btn">New Blank Draft</button>
+          <span class="mono studio-feedback" id="studio-feedback" role="status" aria-live="polite"></span>
+        </div>
+        <div class="studio-footer-right">
+          <button type="button" class="btn btn-secondary" id="studio-preview-btn">Preview</button>
+          <button type="button" class="btn btn-primary" id="studio-publish-btn">Publish Live to GitHub</button>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
+
+  <script src="./articles.js"></script>
+</body>
+</html>
