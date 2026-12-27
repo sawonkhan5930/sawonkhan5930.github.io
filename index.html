@@ -22,8 +22,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="./styles.css?v=7" />
-  <link rel="stylesheet" href="./hero3d.css?v=7" />
+  <link rel="stylesheet" href="./styles.css?v=8" />
+  <link rel="stylesheet" href="./hero3d.css?v=8" />
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -93,18 +93,18 @@
         <!-- Unified 3D Circular Drag-to-View Arena -->
         <div class="carousel-arena" id="carousel-arena" aria-label="Drag left or right to roll projects around the circle">
           <svg class="orbit-svg" id="orbit-svg" viewBox="0 0 880 545" aria-hidden="true"></svg>
+          <canvas class="orbit-particles" id="orbit-particles" aria-hidden="true"></canvas>
 
-          <!-- Portrait Pedestal Hub -->
+          <!-- Portrait Hub (Clean open typography, no dark box background) -->
           <div class="avatar-stack">
             <div class="avatar-figure">
-              <img src="./assets/portrait.jpg" alt="Portrait of Emdadul Islam Shawan" width="240" height="270" />
+              <img src="./assets/portrait.jpg" alt="Portrait of Emdadul Islam Shawan" width="260" height="296" />
             </div>
-            <div class="avatar-plinth">
-              <span class="plinth-role">Mechanical Engineering</span>
-              <div class="plinth-divider" aria-hidden="true"></div>
-              <span class="plinth-sub">AI Generalist</span>
+            <div class="avatar-title-block">
+              <span class="avatar-role">Mechanical Engineer</span>
+              <span class="avatar-rule" aria-hidden="true"></span>
+              <span class="avatar-sub">AI Generalist</span>
             </div>
-            <div class="plinth-shadow" aria-hidden="true"></div>
           </div>
 
           <!-- Continuously Scaling 3D Draggable Cards -->
@@ -149,9 +149,9 @@
               <a class="notice-card" href="./article.html?slug=impact-of-ai-in-mechanical-engineering" target="_blank" rel="noopener noreferrer">
                 <div class="notice-cover">
                   <img src="./articles/images/ai-mech-cover.jpg" alt="Impact of AI in Mechanical Engineering" />
-                  <span class="notice-badge">ART-03</span>
                 </div>
                 <div class="notice-title">
+                  <span class="notice-badge">ART-03</span>
                   <strong>Impact of AI in Mechanical Engineering</strong>
                 </div>
               </a>
@@ -768,7 +768,7 @@
     </div>
   </div>
 
-  <script src="./script.js?v=7"></script>
-  <script src="./hero3d.js?v=7"></script>
+  <script src="./script.js?v=8"></script>
+  <script src="./hero3d.js?v=8"></script>
 </body>
 </html>

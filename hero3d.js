@@ -14,6 +14,8 @@
 
   const cardsLayer = document.getElementById("drag-cards-layer");
   const orbitSvg = document.getElementById("orbit-svg");
+  const particleCanvas = document.getElementById("orbit-particles");
+  const pCtx = particleCanvas ? particleCanvas.getContext("2d") : null;
   const spotlightKicker = document.getElementById("spotlight-kicker");
   const spotlightTitle = document.getElementById("spotlight-title");
   const spotlightBullets = document.getElementById("spotlight-bullets");
@@ -343,8 +345,13 @@
   let dragStartPos = 0;
   let dragMoved = false;
 
+  let lastOrbit = { ox: 500, oy: 216, rx: 315, ry: 182, w: 880, h: 545 };
+  let dragVel = 0;
+  let lastPosForVel = 0;
+
   // Draw the crisp matching geometric SVG circle behind the cards
   function drawOrbitSvg(ox, oy, rx, ry, w, h) {
+    lastOrbit = { ox, oy, rx, ry, w, h };
     if (!orbitSvg) return;
     orbitSvg.setAttribute("viewBox", `0 0 ${w} ${h}`);
     orbitSvg.innerHTML = `
@@ -353,6 +360,132 @@
       <ellipse cx="${ox.toFixed(1)}" cy="${oy.toFixed(1)}" rx="${(rx * 0.72).toFixed(1)}" ry="${(ry * 0.72).toFixed(1)}"
         fill="none" stroke="rgba(126,31,47,0.12)" stroke-width="1" stroke-dasharray="3 9" />
     `;
+  }
+
+  /* =========================================================
+     130+ TINY MECHANICAL & PIXEL PARTICLES ALONG ORBITAL PATH
+     Drifts softly like snow; bursts kinetically during dragging!
+     ========================================================= */
+  const PARTICLE_COUNT = 135;
+  const PARTICLE_COLORS = [
+    "rgba(17, 19, 21, 0.55)",
+    "rgba(126, 31, 47, 0.58)",
+    "rgba(29, 78, 216, 0.48)",
+    "rgba(96, 104, 118, 0.50)"
+  ];
+  // shape: 0=pixel, 1=gear, 2=hex nut, 3=crosshair, 4=washer ring
+  const particles = Array.from({ length: PARTICLE_COUNT }, (_, i) => ({
+    angle: Math.random() * Math.PI * 2,
+    radialOffset: (Math.random() - 0.5) * 68, // tight ribbon hugging the orbital arc
+    yJitter: (Math.random() - 0.5) * 26,
+    speed: 0.0005 + Math.random() * 0.0014,
+    size: 1.6 + Math.random() * 3.1,
+    spin: Math.random() * Math.PI * 2,
+    spinSpeed: (Math.random() - 0.5) * 0.03,
+    shape: i % 5,
+    color: PARTICLE_COLORS[i % PARTICLE_COLORS.length],
+    alphaBase: 0.16 + Math.random() * 0.34,
+    phase: Math.random() * Math.PI * 2
+  }));
+
+  function resizeParticleCanvas() {
+    if (!particleCanvas || !pCtx) return;
+    const rect = arena.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    particleCanvas.width = Math.max(1, Math.floor(rect.width * dpr));
+    particleCanvas.height = Math.max(1, Math.floor(rect.height * dpr));
+    pCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function drawParticleShape(ctx, p, size) {
+    ctx.rotate(p.spin);
+    if (p.shape === 0) {
+      // Tiny pixel square
+      ctx.fillRect(-size / 2, -size / 2, size, size);
+    } else if (p.shape === 1) {
+      // Micro 6-tooth mechanical gear
+      const rOuter = size * 0.92;
+      const rInner = size * 0.6;
+      ctx.beginPath();
+      for (let t = 0; t < 12; t++) {
+        const a = (t * Math.PI) / 6;
+        const r = t % 2 === 0 ? rOuter : rInner;
+        const px = Math.cos(a) * r;
+        const py = Math.sin(a) * r;
+        if (t === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fill();
+    } else if (p.shape === 2) {
+      // Micro hex nut
+      const r = size * 0.78;
+      ctx.beginPath();
+      for (let t = 0; t < 6; t++) {
+        const a = (t * Math.PI) / 3;
+        const px = Math.cos(a) * r;
+        const py = Math.sin(a) * r;
+        if (t === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.stroke();
+    } else if (p.shape === 3) {
+      // Precision crosshair (+)
+      const r = size * 0.75;
+      ctx.beginPath();
+      ctx.moveTo(-r, 0);
+      ctx.lineTo(r, 0);
+      ctx.moveTo(0, -r);
+      ctx.lineTo(0, r);
+      ctx.stroke();
+    } else {
+      // Tiny washer ring
+      ctx.beginPath();
+      ctx.arc(0, 0, size * 0.62, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+  }
+
+  function animateParticles() {
+    if (particleCanvas && pCtx && window.innerWidth > 960) {
+      const { ox, oy, rx, ry, w, h } = lastOrbit;
+      pCtx.clearRect(0, 0, w, h);
+
+      // Compute velocity from pos change so BOTH dragging and snapping energize the cloud!
+      const rawVel = pos - lastPosForVel;
+      lastPosForVel = pos;
+      dragVel = dragVel * 0.86 + rawVel * 0.45;
+      const energy = Math.min(1, Math.abs(dragVel) * 18);
+
+      const tNow = performance.now() * 0.001;
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        // Tiny ambient drift + strong kinetic flow along the orbit when dragging
+        p.angle += p.speed * 0.35 + dragVel * (0.28 + (i % 7) * 0.06);
+        p.spin += p.spinSpeed * (1 + energy * 4.5);
+
+        const spread = 1 + energy * 0.65;
+        const prx = rx + p.radialOffset * spread;
+        const pry = ry + p.radialOffset * 0.62 * spread;
+        const snowBob = Math.sin(tNow * 1.4 + p.phase) * (2.5 + energy * 7);
+        const x = ox + Math.cos(p.angle) * prx;
+        const y = oy + Math.sin(p.angle) * pry + p.yJitter * 0.35 + snowBob;
+
+        const alpha = Math.min(0.92, p.alphaBase * (0.55 + energy * 1.55));
+        const size = p.size * (0.9 + energy * 0.38);
+
+        pCtx.save();
+        pCtx.translate(x, y);
+        pCtx.globalAlpha = alpha;
+        pCtx.fillStyle = p.color;
+        pCtx.strokeStyle = p.color;
+        pCtx.lineWidth = 0.9;
+        drawParticleShape(pCtx, p, size);
+        pCtx.restore();
+      }
+    }
+    requestAnimationFrame(animateParticles);
   }
 
   function layoutCards() {
@@ -631,7 +764,7 @@
   const noticeTrack = document.getElementById("notice-track");
   let tickerY = 0;
   let scrollBoost = 0;
-  let baseSpeed = 0.42; // px/frame calm steady cruise
+  let baseSpeed = 0.22; // calm slow gallery drift; accelerates on scroll
   let loopHeight = 0;
   let hoverPause = false;
 
@@ -643,9 +776,9 @@
       <a class="notice-card" href="./article.html?slug=${encodeURIComponent(art.slug)}" target="_blank" rel="noopener noreferrer">
         <div class="notice-cover">
           ${coverHtml}
-          <span class="notice-badge">${art.code || "POST"}</span>
         </div>
         <div class="notice-title">
+          <span class="notice-badge">${art.code || "POST"}</span>
           <strong>${art.title}</strong>
         </div>
       </a>
@@ -654,9 +787,10 @@
 
   function startNoticeTicker(list) {
     if (!noticeTrack || !list.length) return;
-    // Duplicate cards twice so the continuous upward loop is seamless
+    // Duplicate cards enough times so compact horizontal rows seamlessly fill the loop
+    const copies = list.length < 4 ? 4 : 2;
     const html = list.map(renderNoticeCard).join("");
-    noticeTrack.innerHTML = html + html;
+    noticeTrack.innerHTML = html.repeat(copies);
 
     requestAnimationFrame(() => {
       loopHeight = noticeTrack.scrollHeight / 2;
@@ -714,10 +848,13 @@
   window.addEventListener("resize", () => {
     layoutDisciplineDrum();
     layoutCards();
+    resizeParticleCanvas();
     if (noticeTrack) loopHeight = noticeTrack.scrollHeight / 2;
   });
 
   // Boot!
   layoutDisciplineDrum();
   buildCards();
+  resizeParticleCanvas();
+  animateParticles();
 })();
