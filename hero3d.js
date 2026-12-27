@@ -1,14 +1,11 @@
 /* =========================================================
-   EMDADUL DYNAMICS — Drag-to-View 3D Scaling Carousel Hero
-   - NO automatic rotation!
-   - Smooth pointer/touch drag scrubs a continuous orbital curve:
-       * Drag RIGHT → LEFT: small card waiting on the side glides
-         smoothly into the left spotlight & grows to full size (1.0),
-         while the active card shrinks smoothly up to the top perch.
-       * Drag LEFT → RIGHT: small card at the top glides smoothly
-         down into the left spotlight & grows to full size (1.0).
-   - Snap-to-nearest spring easing on release
-   - Clicking any card either focuses it (if small) or opens details (if active)
+   EMDADUL DYNAMICS — Interactive 3D Circular Hero Stage (v7)
+   1. TRUE geometric circular/elliptical rolling animation (NO auto-rotate!)
+   2. Generous spacing around portrait pedestal
+   3. Tiny-pixel decode/materialize animation on full-view project text
+   4. Softly dimmed inactive small cards for clean focus
+   5. Left-side vertical rolling discipline drum (wheel scroll + click, centered active)
+   6. Right-side Diary/Blog notice board auto-scrolling down→top, speeds up on scroll
    ========================================================= */
 
 (function () {
@@ -16,12 +13,14 @@
   if (!arena) return;
 
   const cardsLayer = document.getElementById("drag-cards-layer");
-  const spotlightDetails = document.getElementById("spotlight-details");
+  const orbitSvg = document.getElementById("orbit-svg");
   const spotlightKicker = document.getElementById("spotlight-kicker");
   const spotlightTitle = document.getElementById("spotlight-title");
   const spotlightBullets = document.getElementById("spotlight-bullets");
   const spotlightSkills = document.getElementById("spotlight-skills");
   const spotlightAction = document.getElementById("spotlight-action");
+
+  const DISCIPLINE_ORDER = ["content", "ai", "mechanical", "architecture", "interior"];
 
   const STAGE_ITEMS = {
     mechanical: [
@@ -30,7 +29,7 @@
         kicker: "MECHANICAL & MECHATRONICS",
         title: "FM Bot — Field-Marking Robot",
         bullets: [
-          "Autonomous playground-marking robot built with mobile app control.",
+          "Autonomous playground-marking robot with mobile app control.",
           "SolidWorks chassis, steering linkages & Arduino motor control."
         ],
         skills: ["SolidWorks", "Arduino", "IR Sensors", "Bluetooth"],
@@ -61,7 +60,7 @@
         ],
         skills: ["SolidWorks", "Full Assembly", "DFM"],
         image: "./assets/projects/filament-machine.jpg",
-        short: "Filament Machine",
+        short: "Filament",
         projectId: "filament-machine"
       },
       {
@@ -74,7 +73,7 @@
         ],
         skills: ["Automation", "SolidWorks", "Actuators"],
         image: "./assets/projects/street-cone-robot.png",
-        short: "Cone Robot",
+        short: "Cone Bot",
         projectId: "street-cone-robot"
       },
       {
@@ -87,7 +86,7 @@
         ],
         skills: ["Robotics", "SolidWorks", "Kinematics"],
         image: "./assets/projects/robotic-arm.png",
-        short: "Robotic Arm",
+        short: "Robot Arm",
         projectId: "industrial-robotic-arm"
       }
     ],
@@ -257,85 +256,103 @@
     ]
   };
 
-  let activeDiscipline = "mechanical";
+  function mod(n, m) {
+    return ((n % m) + m) % m;
+  }
+
+  /* =========================================================
+     1. LEFT-SIDE VERTICAL ROLLING DISCIPLINE DRUM
+        Main card always centered; scroll wheel rolls up/down;
+        others smoothly dim & tilt in 3D.
+     ========================================================= */
+  const discRail = document.getElementById("discipline-rail");
+  const discBtns = Array.from(document.querySelectorAll(".disc-btn"));
+  let discIdx = DISCIPLINE_ORDER.indexOf("mechanical");
+  if (discIdx < 0) discIdx = 2;
+
+  function layoutDisciplineDrum() {
+    const isMobile = window.innerWidth <= 960;
+    const total = discBtns.length;
+    if (isMobile) {
+      discBtns.forEach((btn, i) => {
+        btn.classList.toggle("active", i === discIdx);
+        btn.style.transform = "";
+        btn.style.opacity = "";
+        btn.style.zIndex = "";
+      });
+      return;
+    }
+
+    discBtns.forEach((btn, i) => {
+      let d = i - discIdx;
+      d = mod(d + total / 2, total) - total / 2;
+      const dist = Math.abs(d);
+      const y = d * 62;
+      const scale = Math.max(0.72, 1 - dist * 0.14);
+      const rotX = -d * 18;
+      const opacity = d === 0 ? 1 : dist === 1 ? 0.42 : 0.18;
+      const z = Math.round(30 - dist * 10);
+
+      btn.classList.toggle("active", d === 0);
+      btn.style.transform = `translateY(calc(-50% + ${y}px)) rotateX(${rotX}deg) scale(${scale})`;
+      btn.style.opacity = String(opacity);
+      btn.style.zIndex = String(z);
+    });
+  }
+
+  function setDisciplineByIndex(nextIdx) {
+    const total = DISCIPLINE_ORDER.length;
+    discIdx = mod(nextIdx, total);
+    activeDiscipline = DISCIPLINE_ORDER[discIdx];
+    layoutDisciplineDrum();
+    buildCards();
+  }
+
+  discBtns.forEach((btn, i) => {
+    btn.addEventListener("click", () => setDisciplineByIndex(i));
+  });
+
+  // Mouse wheel scrolling on left discipline drum rolls it up & down
+  let wheelLock = 0;
+  discRail?.addEventListener(
+    "wheel",
+    (e) => {
+      if (window.innerWidth <= 960) return;
+      e.preventDefault();
+      const now = Date.now();
+      if (now - wheelLock < 190) return;
+      wheelLock = now;
+      const delta = e.deltaY > 0 ? 1 : -1;
+      setDisciplineByIndex(discIdx + delta);
+    },
+    { passive: false }
+  );
+
+  /* =========================================================
+     2. TRUE CIRCULAR DRAG-TO-VIEW 3D PROJECT CAROUSEL
+     ========================================================= */
+  let activeDiscipline = DISCIPLINE_ORDER[discIdx];
   let items = STAGE_ITEMS[activeDiscipline];
   let cardEls = [];
-
-  // Continuous carousel position (NO auto-rotation — moves ONLY by drag/controls!)
   let pos = 0;
   let targetPos = 0;
   let activeRoundedIdx = -1;
   let snapRaf = null;
-
-  // Drag state
   let isDragging = false;
   let dragStartX = 0;
   let dragStartPos = 0;
   let dragMoved = false;
 
-  function mod(n, m) {
-    return ((n % m) + m) % m;
-  }
-
-  function lerp(a, b, t) {
-    return a + (b - a) * t;
-  }
-
-  /*
-   * Desktop orbital curve waypoints keyed by signed offset `d` from the active card:
-   *   d =  0 : FULL spotlight position on the LEFT (scale 1.0)
-   *   d = -1 : Small card at the TOP above the portrait -> drag LEFT->RIGHT pulls it down & GROWS it to 1.0!
-   *   d = +1 : Small card approaching from the RIGHT-SIDE / MID arc -> drag RIGHT->LEFT pulls it left & GROWS it to 1.0!
-   *   d = +2 : Small card on lower-right orbit
-   *   d = -2 : Small card tucked along upper-right rear arc
-   */
-  function sampleDesktopWaypoint(d, w, h) {
-    // Card base box is 390 x 248 (center-origin transform).
-    // Matching endpoints at d = -2.5 and +2.5 prevent any jump when wrapping behind the portrait.
-    const anchors = [
-      { d: -2.5, cx: w * 0.91, cy: h * 0.30, scale: 0.22, rotY: -20, op: 0.42, z: 3 },
-      { d: -2.0, cx: w * 0.85, cy: h * 0.16, scale: 0.25, rotY: -14, op: 0.65, z: 6 },
-      { d: -1.0, cx: w * 0.68, cy: h * 0.12, scale: 0.34, rotY: -4,  op: 0.96, z: 18 },
-      { d:  0.0, cx: 212,      cy: 158,      scale: 1.00, rotY: 8,   op: 1.00, z: 32 },
-      { d:  1.0, cx: w * 0.89, cy: h * 0.46, scale: 0.34, rotY: -12, op: 0.96, z: 18 },
-      { d:  2.0, cx: w * 0.88, cy: h * 0.76, scale: 0.27, rotY: -16, op: 0.80, z: 10 },
-      { d:  2.5, cx: w * 0.91, cy: h * 0.30, scale: 0.22, rotY: -20, op: 0.42, z: 3 }
-    ];
-
-    const clamped = Math.max(-2.5, Math.min(2.5, d));
-    let a = anchors[0];
-    let b = anchors[anchors.length - 1];
-    for (let i = 0; i < anchors.length - 1; i++) {
-      if (clamped >= anchors[i].d && clamped <= anchors[i + 1].d) {
-        a = anchors[i];
-        b = anchors[i + 1];
-        break;
-      }
-    }
-    const span = b.d - a.d || 1;
-    const t = (clamped - a.d) / span;
-    // Slight smooth curve on scale so growth feels dramatic and physical
-    return {
-      cx: lerp(a.cx, b.cx, t),
-      cy: lerp(a.cy, b.cy, t),
-      scale: lerp(a.scale, b.scale, t),
-      rotY: lerp(a.rotY, b.rotY, t),
-      op: lerp(a.op, b.op, t),
-      z: Math.round(lerp(a.z, b.z, t))
-    };
-  }
-
-  function sampleMobileWaypoint(d, w, h) {
-    const cx = w * 0.5 + d * w * 0.54;
-    const dist = Math.abs(d);
-    return {
-      cx,
-      cy: h * 0.5,
-      scale: Math.max(0.58, 1 - dist * 0.32),
-      rotY: -d * 18,
-      op: Math.max(0.25, 1 - dist * 0.52),
-      z: Math.round(30 - dist * 10)
-    };
+  // Draw the crisp matching geometric SVG circle behind the cards
+  function drawOrbitSvg(ox, oy, rx, ry, w, h) {
+    if (!orbitSvg) return;
+    orbitSvg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+    orbitSvg.innerHTML = `
+      <ellipse cx="${ox.toFixed(1)}" cy="${oy.toFixed(1)}" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}"
+        fill="none" stroke="rgba(17,19,21,0.2)" stroke-width="1.35" stroke-dasharray="6 9" />
+      <ellipse cx="${ox.toFixed(1)}" cy="${oy.toFixed(1)}" rx="${(rx * 0.72).toFixed(1)}" ry="${(ry * 0.72).toFixed(1)}"
+        fill="none" stroke="rgba(126,31,47,0.12)" stroke-width="1" stroke-dasharray="3 9" />
+    `;
   }
 
   function layoutCards() {
@@ -343,59 +360,134 @@
     if (!n) return;
     const isMobile = window.innerWidth <= 960;
     const box = isMobile ? cardsLayer.getBoundingClientRect() : arena.getBoundingClientRect();
-    const w = box.width || 800;
-    const h = box.height || 520;
-    const cardW = cardEls[0].offsetWidth || 390;
-    const cardH = cardEls[0].offsetHeight || 248;
+    const w = box.width || 880;
+    const h = box.height || 545;
+    const cardW = cardEls[0].offsetWidth || 340;
+    const cardH = cardEls[0].offsetHeight || 214;
 
     const nearest = mod(Math.round(pos), n);
 
-    cardEls.forEach((el, idx) => {
-      // Shortest signed wrapped offset d in [-n/2, +n/2)
-      let d = idx - pos;
-      d = mod(d + n / 2, n) - n / 2;
+    if (isMobile) {
+      cardEls.forEach((el, idx) => {
+        let d = idx - pos;
+        d = mod(d + n / 2, n) - n / 2;
+        const dist = Math.abs(d);
+        const cx = w * 0.5 + d * w * 0.62;
+        const cy = h * 0.5;
+        const scale = Math.max(0.55, 1 - dist * 0.34);
+        const op = d === 0 || dist < 0.4 ? 1 : Math.max(0.22, 0.55 - dist * 0.25);
+        el.style.transform = `translate3d(${(cx - cardW / 2).toFixed(1)}px, ${(cy - cardH / 2).toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
+        el.style.opacity = op.toFixed(2);
+        el.style.filter = dist < 0.35 ? "none" : "saturate(0.55)";
+        el.style.zIndex = String(Math.round(30 - dist * 10));
+        el.classList.toggle("is-active", idx === nearest && dist < 0.42);
+      });
+    } else {
+      // Generous TRUE circular/elliptical orbit centered around portrait pedestal
+      const rx = Math.min(315, w * 0.345);
+      const ry = Math.min(182, h * 0.335);
+      const ox = Math.max(rx + 28, Math.min(w - rx - 52, w * 0.575));
+      const oy = 216;
 
-      const wp = isMobile ? sampleMobileWaypoint(d, w, h) : sampleDesktopWaypoint(d, w, h);
-      const tx = wp.cx - cardW / 2;
-      const ty = wp.cy - cardH / 2;
+      drawOrbitSvg(ox, oy, rx, ry, w, h);
 
-      el.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) rotateY(${wp.rotY.toFixed(1)}deg) scale(${wp.scale.toFixed(3)})`;
-      el.style.opacity = wp.op.toFixed(2);
-      el.style.zIndex = String(wp.z);
-      el.classList.toggle("is-active", idx === nearest && Math.abs(d) < 0.45);
-    });
+      cardEls.forEach((el, idx) => {
+        // Signed circular angular distance d in [-n/2, +n/2)
+        let d = idx - pos;
+        d = mod(d + n / 2, n) - n / 2;
+        const absD = Math.abs(d);
+
+        // TRUE circular angle: d = 0 sits at θ = π (9 o'clock — exact LEFT spotlight!)
+        // Dragging right→left rolls smoothly clockwise/counter-clockwise around the FULL circle!
+        const theta = Math.PI + (d / n) * Math.PI * 2;
+        const cx = ox + Math.cos(theta) * rx;
+        const cy = oy + Math.sin(theta) * ry;
+
+        // Smooth bell-shaped focus peak only at d = 0 so cards grow ONLY as they approach the left spotlight
+        const focus = Math.max(0, Math.cos(Math.min(Math.PI, absD * Math.PI * 0.92)) * 0.5 + 0.5);
+        const scale = 0.25 + Math.pow(focus, 1.85) * 0.75; // small 0.25 → full 1.0!
+        const rotY = Math.cos(theta) * -9; // subtle 3D facing angle around circle
+        // Inactive small cards kept gently less visible (0.28..0.44) so main card pops!
+        const op = focus > 0.75 ? 0.55 + focus * 0.45 : 0.24 + focus * 0.34;
+        const isActive = idx === nearest && absD < 0.42;
+
+        const tx = cx - cardW / 2;
+        const ty = cy - cardH / 2;
+
+        el.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) rotateY(${rotY.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
+        el.style.opacity = isActive ? "1" : op.toFixed(2);
+        el.style.filter = isActive ? "none" : "saturate(0.45) contrast(0.95)";
+        el.style.zIndex = String(isActive ? 35 : Math.round(10 + focus * 14));
+        el.classList.toggle("is-active", isActive);
+      });
+    }
 
     if (nearest !== activeRoundedIdx) {
       activeRoundedIdx = nearest;
-      renderDetails(items[nearest]);
+      renderDetailsWithPixelEffect(items[nearest]);
     }
   }
 
-  function renderDetails(item) {
-    if (!item) return;
-    spotlightDetails.classList.add("is-swapping");
-    setTimeout(() => {
-      spotlightKicker.textContent = item.kicker;
-      spotlightTitle.textContent = item.title;
-      spotlightBullets.innerHTML = item.bullets.map((b) => `<li>${b}</li>`).join("");
-      spotlightSkills.innerHTML = item.skills.map((s) => `<span class="skill-orb">${s}</span>`).join("");
-
-      if (item.href) {
-        const isPage = item.href.includes("article.html");
-        spotlightAction.href = item.href;
-        spotlightAction.target = isPage ? "_blank" : "";
-        spotlightAction.rel = isPage ? "noopener noreferrer" : "";
-        spotlightAction.dataset.projectId = "";
-        spotlightAction.textContent = isPage ? "Read Post ↗" : "Explore ↗";
-      } else {
-        spotlightAction.href = "#projects";
-        spotlightAction.target = "";
-        spotlightAction.rel = "";
-        spotlightAction.dataset.projectId = item.projectId || "";
-        spotlightAction.textContent = "Inspect Project ↗";
+  /* =========================================================
+     3. TINY-PIXEL MATERIALIZE & MICRO-DECODE REVEAL ON TEXT
+     ========================================================= */
+  let decodeTimer = null;
+  function pixelDecodeText(el, finalText) {
+    clearInterval(decodeTimer);
+    const glyphs = "▪▫░▒▓01#*+";
+    let frame = 0;
+    const totalFrames = 9;
+    decodeTimer = setInterval(() => {
+      frame++;
+      if (frame >= totalFrames) {
+        clearInterval(decodeTimer);
+        el.textContent = finalText;
+        return;
       }
-      spotlightDetails.classList.remove("is-swapping");
-    }, 90);
+      const revealCount = Math.floor((frame / totalFrames) * finalText.length);
+      let out = "";
+      for (let i = 0; i < finalText.length; i++) {
+        if (i < revealCount || finalText[i] === " ") out += finalText[i];
+        else out += glyphs[Math.floor(Math.random() * glyphs.length)];
+      }
+      el.textContent = out;
+    }, 28);
+  }
+
+  function restartAnim(el, cls) {
+    el.classList.remove(cls);
+    void el.offsetWidth; // trigger reflow for replay
+    el.classList.add(cls);
+  }
+
+  function renderDetailsWithPixelEffect(item) {
+    if (!item) return;
+    pixelDecodeText(spotlightKicker, item.kicker);
+
+    spotlightTitle.textContent = item.title;
+    restartAnim(spotlightTitle, "pixel-reveal");
+
+    spotlightBullets.innerHTML = item.bullets.map((b) => `<li>${b}</li>`).join("");
+    restartAnim(spotlightBullets, "pixel-reveal-delay");
+
+    spotlightSkills.innerHTML = item.skills
+      .map((s, i) => `<span class="skill-orb pixel-pop" style="animation-delay:${(i * 0.055 + 0.08).toFixed(3)}s">${s}</span>`)
+      .join("");
+
+    if (item.href) {
+      const isPage = item.href.includes("article.html");
+      spotlightAction.href = item.href;
+      spotlightAction.target = isPage ? "_blank" : "";
+      spotlightAction.rel = isPage ? "noopener noreferrer" : "";
+      spotlightAction.dataset.projectId = "";
+      spotlightAction.textContent = isPage ? "Read Post ↗" : "Explore ↗";
+    } else {
+      spotlightAction.href = "#projects";
+      spotlightAction.target = "";
+      spotlightAction.rel = "";
+      spotlightAction.dataset.projectId = item.projectId || "";
+      spotlightAction.textContent = "Inspect Project ↗";
+    }
   }
 
   function openItem(item) {
@@ -425,7 +517,7 @@
         snapRaf = null;
         return;
       }
-      pos += diff * 0.16;
+      pos += diff * 0.14;
       layoutCards();
       snapRaf = requestAnimationFrame(tick);
     }
@@ -486,8 +578,8 @@
     layoutCards();
   }
 
-  // Pointer drag handling (mouse + touch) — NO auto-rotate!
-  const DRAG_SENSITIVITY = 270; // px per full project step
+  // Pointer drag handling (mouse + touch) — ZERO auto-rotation
+  const DRAG_SENSITIVITY = 260;
 
   arena.addEventListener("pointerdown", (e) => {
     if (e.target.closest("a, button")) return;
@@ -503,8 +595,6 @@
     if (!isDragging) return;
     const dx = e.clientX - dragStartX;
     if (Math.abs(dx) > 6) dragMoved = true;
-    // Right->Left (dx < 0) increases pos: pulls next small card INTO left spotlight!
-    // Left->Right (dx > 0) decreases pos: pulls top small card DOWN INTO left spotlight!
     pos = dragStartPos - dx / DRAG_SENSITIVITY;
     layoutCards();
   });
@@ -515,18 +605,15 @@
     arena.classList.remove("is-dragging");
     targetPos = Math.round(pos);
     animateToTarget();
-    // Reset dragMoved shortly after click event fires
     setTimeout(() => { dragMoved = false; }, 40);
   }
 
   window.addEventListener("pointerup", endDrag);
   window.addEventListener("pointercancel", endDrag);
 
-  // Prev / Next step buttons
   document.getElementById("step-prev")?.addEventListener("click", () => stepBy(-1));
   document.getElementById("step-next")?.addEventListener("click", () => stepBy(1));
 
-  // Action button
   spotlightAction.addEventListener("click", (e) => {
     const pid = spotlightAction.dataset.projectId;
     if (pid) {
@@ -535,66 +622,102 @@
     }
   });
 
-  // Discipline rail switcher
-  document.querySelectorAll(".disc-btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const disc = btn.dataset.disc;
-      if (!STAGE_ITEMS[disc]) return;
-      document.querySelectorAll(".disc-btn").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      activeDiscipline = disc;
-      buildCards();
-    });
-  });
+  /* =========================================================
+     4. RIGHT-SIDE DIARY/BLOG AUTO-SCROLLING NOTICE BOARD
+        Continuously moves slowly DOWN → TOP;
+        Accelerates smoothly whenever scrolling!
+     ========================================================= */
+  const noticeBoard = document.getElementById("notice-board");
+  const noticeTrack = document.getElementById("notice-track");
+  let tickerY = 0;
+  let scrollBoost = 0;
+  let baseSpeed = 0.42; // px/frame calm steady cruise
+  let loopHeight = 0;
+  let hoverPause = false;
 
-  window.addEventListener("resize", layoutCards);
-
-  // Stacked 3D Diary/Blog Deck ("Article - 01") loaded live from articles.json
-  const deckFront = document.getElementById("deck-front");
-  const deckImg = document.getElementById("deck-img");
-  const deckBadge = document.getElementById("deck-badge");
-  const deckTitle = document.getElementById("deck-title");
-  let deckArticles = [];
-  let deckIdx = 0;
-
-  function renderDeck() {
-    if (!deckArticles.length) return;
-    const art = deckArticles[deckIdx];
-    deckFront.href = `./article.html?slug=${encodeURIComponent(art.slug)}`;
-    deckBadge.textContent = art.code || `ARTICLE ${String(deckIdx + 1).padStart(2, "0")}`;
-    deckTitle.textContent = art.title;
-    if (art.cover) {
-      deckImg.src = art.cover;
-      deckImg.alt = art.coverAlt || art.title;
-    }
+  function renderNoticeCard(art) {
+    const coverHtml = art.cover
+      ? `<img src="${art.cover}" alt="${art.coverAlt || art.title}" loading="lazy" />`
+      : "";
+    return `
+      <a class="notice-card" href="./article.html?slug=${encodeURIComponent(art.slug)}" target="_blank" rel="noopener noreferrer">
+        <div class="notice-cover">
+          ${coverHtml}
+          <span class="notice-badge">${art.code || "POST"}</span>
+        </div>
+        <div class="notice-title">
+          <strong>${art.title}</strong>
+        </div>
+      </a>
+    `;
   }
 
-  document.getElementById("deck-prev")?.addEventListener("click", (e) => {
-    e.stopPropagation();
-    if (!deckArticles.length) return;
-    deckIdx = (deckIdx - 1 + deckArticles.length) % deckArticles.length;
-    renderDeck();
-  });
+  function startNoticeTicker(list) {
+    if (!noticeTrack || !list.length) return;
+    // Duplicate cards twice so the continuous upward loop is seamless
+    const html = list.map(renderNoticeCard).join("");
+    noticeTrack.innerHTML = html + html;
 
-  document.getElementById("deck-next")?.addEventListener("click", (e) => {
-    e.stopPropagation();
-    if (!deckArticles.length) return;
-    deckIdx = (deckIdx + 1) % deckArticles.length;
-    renderDeck();
-  });
+    requestAnimationFrame(() => {
+      loopHeight = noticeTrack.scrollHeight / 2;
+    });
+
+    function tick() {
+      if (loopHeight > 0 && !hoverPause) {
+        const speed = baseSpeed + scrollBoost;
+        tickerY += speed;
+        if (tickerY >= loopHeight) tickerY -= loopHeight;
+        if (tickerY < 0) tickerY += loopHeight;
+        noticeTrack.style.transform = `translate3d(0, ${(-tickerY).toFixed(2)}px, 0)`;
+      }
+      // Smooth exponential decay back to calm cruise speed
+      scrollBoost *= 0.92;
+      if (Math.abs(scrollBoost) < 0.05) scrollBoost = 0;
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  noticeBoard?.addEventListener("mouseenter", () => { hoverPause = true; });
+  noticeBoard?.addEventListener("mouseleave", () => { hoverPause = false; });
+
+  // Accelerate upward notice-board speed when user scrolls the page OR over the board!
+  let lastPageScrollY = window.scrollY;
+  window.addEventListener("scroll", () => {
+    const dy = Math.abs(window.scrollY - lastPageScrollY);
+    lastPageScrollY = window.scrollY;
+    scrollBoost = Math.min(11, scrollBoost + dy * 0.12);
+  }, { passive: true });
+
+  noticeBoard?.addEventListener(
+    "wheel",
+    (e) => {
+      e.preventDefault();
+      hoverPause = false;
+      const dir = e.deltaY >= 0 ? 1 : -1;
+      scrollBoost = Math.max(-9, Math.min(12, scrollBoost + dir * 2.8));
+    },
+    { passive: false }
+  );
 
   fetch(`./articles/articles.json?v=${Date.now()}`)
     .then((r) => (r.ok ? r.json() : []))
     .then((list) => {
       if (Array.isArray(list) && list.length) {
-        deckArticles = list;
-        renderDeck();
+        startNoticeTicker(list);
       }
     })
     .catch(() => {
-      deckTitle.textContent = "Open Diary/Blog";
+      // leave fallback markup visible
     });
 
-  // Boot stationary drag-to-view 3D stage
+  window.addEventListener("resize", () => {
+    layoutDisciplineDrum();
+    layoutCards();
+    if (noticeTrack) loopHeight = noticeTrack.scrollHeight / 2;
+  });
+
+  // Boot!
+  layoutDisciplineDrum();
   buildCards();
 })();

@@ -22,8 +22,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="./styles.css?v=6" />
-  <link rel="stylesheet" href="./hero3d.css?v=6" />
+  <link rel="stylesheet" href="./styles.css?v=7" />
+  <link rel="stylesheet" href="./hero3d.css?v=7" />
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -78,21 +78,21 @@
       </div>
 
       <div class="stage-scene" id="stage-scene">
-        <!-- Far-Left Vertical Discipline Rail -->
-        <nav class="discipline-rail" aria-label="Disciplines">
-          <button type="button" class="disc-btn" data-disc="content">Content</button>
-          <button type="button" class="disc-btn" data-disc="ai">AI</button>
-          <button type="button" class="disc-btn active" data-disc="mechanical">Mechanical &amp; Mechatronics</button>
-          <button type="button" class="disc-btn" data-disc="architecture">Architecture</button>
-          <button type="button" class="disc-btn" data-disc="interior">Interior</button>
-        </nav>
+        <!-- Far-Left Vertical Rolling Discipline Drum (wheel scroll + click) -->
+        <div class="discipline-roller-wrap">
+          <nav class="discipline-rail" id="discipline-rail" aria-label="Scroll or click to choose discipline">
+            <button type="button" class="disc-btn" data-disc="content">Content</button>
+            <button type="button" class="disc-btn" data-disc="ai">AI</button>
+            <button type="button" class="disc-btn active" data-disc="mechanical">Mechanical &amp; Mechatronics</button>
+            <button type="button" class="disc-btn" data-disc="architecture">Architecture</button>
+            <button type="button" class="disc-btn" data-disc="interior">Interior</button>
+          </nav>
+          <span class="roller-hint">↕ SCROLL TO ROLL</span>
+        </div>
 
-        <!-- Unified 3D Drag-to-View Arena (Spotlight + Orbit + Portrait Pedestal) -->
-        <div class="carousel-arena" id="carousel-arena" aria-label="Drag left or right to cycle projects into spotlight view">
-          <svg class="orbit-svg" viewBox="0 0 860 520" preserveAspectRatio="none" aria-hidden="true">
-            <path d="M 212 162 C 360 15, 560 10, 620 68 C 760 80, 795 190, 775 300 C 765 385, 745 430, 700 445" fill="none" stroke="rgba(17,19,21,0.22)" stroke-width="1.4" stroke-dasharray="6 7" />
-            <ellipse cx="600" cy="278" rx="182" ry="188" fill="none" stroke="rgba(126,31,47,0.12)" stroke-width="1" stroke-dasharray="3 8" />
-          </svg>
+        <!-- Unified 3D Circular Drag-to-View Arena -->
+        <div class="carousel-arena" id="carousel-arena" aria-label="Drag left or right to roll projects around the circle">
+          <svg class="orbit-svg" id="orbit-svg" viewBox="0 0 880 545" aria-hidden="true"></svg>
 
           <!-- Portrait Pedestal Hub -->
           <div class="avatar-stack">
@@ -138,28 +138,26 @@
           </div>
         </div>
 
-        <!-- Bottom-Right Stacked 3D Diary/Blog Deck ("Article - 01") -->
-        <aside class="article-deck-zone" aria-label="Latest Diary/Blog post">
+        <!-- Bottom-Right Auto-Scrolling Diary/Blog Notice Board (Down → Top, accelerates on scroll) -->
+        <aside class="notice-board-zone" aria-label="Auto-scrolling Diary/Blog notice board">
           <div class="deck-eyebrow mono">
-            <span>DIARY / BLOG</span>
-            <div class="deck-arrows">
-              <button type="button" id="deck-prev" aria-label="Previous post">‹</button>
-              <button type="button" id="deck-next" aria-label="Next post">›</button>
+            <span><span class="live-dot" aria-hidden="true"></span>DIARY / BLOG</span>
+            <span>↑ LIVE</span>
+          </div>
+          <div class="notice-board" id="notice-board">
+            <div class="notice-track" id="notice-track">
+              <a class="notice-card" href="./article.html?slug=impact-of-ai-in-mechanical-engineering" target="_blank" rel="noopener noreferrer">
+                <div class="notice-cover">
+                  <img src="./articles/images/ai-mech-cover.jpg" alt="Impact of AI in Mechanical Engineering" />
+                  <span class="notice-badge">ART-03</span>
+                </div>
+                <div class="notice-title">
+                  <strong>Impact of AI in Mechanical Engineering</strong>
+                </div>
+              </a>
             </div>
           </div>
-          <div class="article-deck">
-            <div class="deck-ghost deck-ghost-2" aria-hidden="true"></div>
-            <div class="deck-ghost deck-ghost-1" aria-hidden="true"></div>
-            <a class="deck-front" id="deck-front" href="./article.html?slug=impact-of-ai-in-mechanical-engineering" target="_blank" rel="noopener noreferrer">
-              <div class="deck-cover">
-                <img id="deck-img" src="./articles/images/ai-mech-cover.jpg" alt="Impact of AI in Mechanical Engineering" />
-                <span class="deck-badge" id="deck-badge">ART-03</span>
-              </div>
-              <div class="deck-caption">
-                <strong id="deck-title">Impact of AI in Mechanical Engineering</strong>
-              </div>
-            </a>
-          </div>
+          <a href="./articles.html" class="notice-all-link mono">View all posts →</a>
         </aside>
       </div>
     </section>
@@ -770,7 +768,7 @@
     </div>
   </div>
 
-  <script src="./script.js?v=6"></script>
-  <script src="./hero3d.js?v=6"></script>
+  <script src="./script.js?v=7"></script>
+  <script src="./hero3d.js?v=7"></script>
 </body>
 </html>
