@@ -22,7 +22,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="./styles.css?v=4" />
+  <link rel="stylesheet" href="./styles.css?v=5" />
+  <link rel="stylesheet" href="./hero3d.css?v=5" />
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -68,81 +69,103 @@
   </header>
 
   <main id="main">
-    <!-- Hero Section -->
-    <section class="hero blueprint-bg">
-      <div class="container hero-grid">
-        <div class="hero-copy">
-          <div class="status-pill">
-            <span class="status-dot" aria-hidden="true"></span>
-            <span>AVAILABLE FOR CAD &amp; AUTOMATION PROJECTS</span>
-          </div>
+    <!-- 3D Panoramic Opening Hero Stage (per sketch) -->
+    <section class="hero-3d-stage" aria-label="Interactive 3D Portfolio Showcase">
+      <div class="hero-back-grid" aria-hidden="true"></div>
+      <div class="hero-horizon" aria-hidden="true"></div>
+      <div class="hero-floor-wrap" aria-hidden="true">
+        <div class="hero-floor-grid"></div>
+      </div>
 
-          <p class="hero-eyebrow mono">EMDADUL ISLAM SHAWAN &middot; BARISHAL, BANGLADESH</p>
+      <div class="stage-scene" id="stage-scene">
+        <!-- Far-Left Vertical Discipline Rail -->
+        <nav class="discipline-rail" aria-label="Disciplines">
+          <button type="button" class="disc-btn" data-disc="content">Content</button>
+          <button type="button" class="disc-btn" data-disc="ai">AI</button>
+          <button type="button" class="disc-btn active" data-disc="mechanical">Mechanical &amp; Mechatronics</button>
+          <button type="button" class="disc-btn" data-disc="architecture">Architecture</button>
+          <button type="button" class="disc-btn" data-disc="interior">Interior</button>
+        </nav>
 
-          <h1>
-            Mechanical Engineer <span class="accent-text">&amp;</span><br />
-            AI Generalist building<br />
-            smart systems.
-          </h1>
-
-          <p class="hero-lead">
-            Passionate about mechatronics, precision CAD tooling, automation, and smart system design—blending
-            creative engineering with AI-driven workflows to turn concepts into practical, production-ready solutions.
-          </p>
-
-          <div class="hero-actions">
-            <a href="#projects" class="btn btn-primary">
-              <span>Explore Projects</span>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
-            </a>
-            <a href="./assets/EMDADUL_ISLAM_SHAWAN_RESUME.pdf" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M12 18v-6M9 15l3 3 3-3"/></svg>
-              <span>Resume PDF</span>
-            </a>
-            <a href="#contact" class="btn btn-ghost">Book a Call</a>
-          </div>
-
-          <div class="hero-meta mono" aria-label="Quick contact channels">
-            <a href="https://www.linkedin.com/in/emdadul-shawan/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
-            <a href="https://github.com/sawonkhan5930" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
-            <a href="https://wa.me/8801890534875" target="_blank" rel="noopener noreferrer">WhatsApp ↗</a>
-            <a href="mailto:sawon3064ggi@gmail.com">Email ↗</a>
-          </div>
-        </div>
-
-        <div class="hero-visual">
-          <div class="portrait-frame">
-            <span class="reg-mark tl" aria-hidden="true">+</span>
-            <span class="reg-mark tr" aria-hidden="true">+</span>
-            <span class="reg-mark bl" aria-hidden="true">+</span>
-            <span class="reg-mark br" aria-hidden="true">+</span>
-
-            <img
-              src="./assets/portrait.jpg"
-              alt="Portrait of Emdadul Islam Shawan, Mechanical Engineer and AI Generalist"
-              class="portrait-img"
-              width="680"
-              height="680"
-            />
-
-            <div class="portrait-caption mono">
-              <span>FIG 01.0</span>
-              <span>EMD // 22.70°N 90.35°E</span>
+        <!-- Center-Left 3D Spotlight Screen + Project Details -->
+        <div class="spotlight-col">
+          <div class="spotlight-screen" id="spotlight-screen" role="button" tabindex="0" aria-label="Open featured project details">
+            <div class="spotlight-media">
+              <img id="spotlight-img" src="./assets/projects/fm-bot-main.jpg" alt="FM Bot — Field-Marking Robot" />
+              <span class="spotlight-chip" id="spotlight-chip">PRJ-01</span>
             </div>
           </div>
 
-          <div class="floating-badge badge-top">
-            <span class="mono badge-label">CREDENTIAL</span>
-            <strong>100% CATIA Certified</strong>
-          </div>
-          <div class="floating-badge badge-bottom">
-            <span class="mono badge-label">HONOR &middot; 2025</span>
-            <strong>AutoCAD Arena Champion</strong>
+          <div class="spotlight-details" id="spotlight-details">
+            <div class="spotlight-kicker" id="spotlight-kicker">MECHANICAL &amp; MECHATRONICS</div>
+            <h1 class="spotlight-title" id="spotlight-title">FM Bot — Field-Marking Robot</h1>
+            <ul class="spotlight-bullets" id="spotlight-bullets">
+              <li>Autonomous playground-marking robot built with mobile app control.</li>
+              <li>SolidWorks chassis, steering linkages &amp; Arduino motor control.</li>
+            </ul>
+            <div class="spotlight-skills" id="spotlight-skills">
+              <span class="skill-orb">SolidWorks</span>
+              <span class="skill-orb">Arduino</span>
+              <span class="skill-orb">IR Sensors</span>
+              <span class="skill-orb">Bluetooth</span>
+            </div>
+            <div class="spotlight-actions">
+              <a href="#projects" class="btn btn-primary btn-sm" id="spotlight-action" data-project-id="fm-bot">Inspect Project ↗</a>
+              <a href="./assets/EMDADUL_ISLAM_SHAWAN_RESUME.pdf" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">Resume PDF</a>
+            </div>
           </div>
         </div>
-      </div>
 
-      <!-- Spec Bar -->
+        <!-- Center-Right 3D Portrait Hub & Orbital Project Ring -->
+        <div class="orbit-hub" aria-label="Interactive orbiting projects around Emdadul Islam Shawan">
+          <svg class="orbit-svg" viewBox="0 0 460 460" aria-hidden="true">
+            <ellipse cx="230" cy="212" rx="184" ry="162" fill="none" stroke="rgba(17,19,21,0.22)" stroke-width="1.3" stroke-dasharray="6 7" transform="rotate(-8 230 212)" />
+            <ellipse cx="230" cy="212" rx="146" ry="122" fill="none" stroke="rgba(126,31,47,0.16)" stroke-width="1" stroke-dasharray="3 8" transform="rotate(10 230 212)" />
+          </svg>
+
+          <div class="orbit-layer" id="orbit-layer"></div>
+
+          <div class="avatar-stack">
+            <div class="avatar-figure">
+              <img src="./assets/portrait.jpg" alt="Portrait of Emdadul Islam Shawan" width="240" height="270" />
+            </div>
+            <div class="avatar-plinth">
+              <span class="plinth-role">Mechanical Engineering</span>
+              <div class="plinth-divider" aria-hidden="true"></div>
+              <span class="plinth-sub">AI Generalist</span>
+            </div>
+            <div class="plinth-shadow" aria-hidden="true"></div>
+          </div>
+        </div>
+
+        <!-- Bottom-Right Stacked 3D Diary/Blog Deck ("Article - 01") -->
+        <aside class="article-deck-zone" aria-label="Latest Diary/Blog post">
+          <div class="deck-eyebrow mono">
+            <span>DIARY / BLOG</span>
+            <div class="deck-arrows">
+              <button type="button" id="deck-prev" aria-label="Previous post">‹</button>
+              <button type="button" id="deck-next" aria-label="Next post">›</button>
+            </div>
+          </div>
+          <div class="article-deck">
+            <div class="deck-ghost deck-ghost-2" aria-hidden="true"></div>
+            <div class="deck-ghost deck-ghost-1" aria-hidden="true"></div>
+            <a class="deck-front" id="deck-front" href="./article.html?slug=impact-of-ai-in-mechanical-engineering" target="_blank" rel="noopener noreferrer">
+              <div class="deck-cover">
+                <img id="deck-img" src="./articles/images/ai-mech-cover.jpg" alt="Impact of AI in Mechanical Engineering" />
+                <span class="deck-badge" id="deck-badge">ART-03</span>
+              </div>
+              <div class="deck-caption">
+                <strong id="deck-title">Impact of AI in Mechanical Engineering</strong>
+              </div>
+            </a>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Spec Bar -->
+    <div class="hero-spec-wrap">
       <div class="container">
         <div class="spec-strip">
           <div class="spec-item">
@@ -163,7 +186,7 @@
           </div>
         </div>
       </div>
-    </section>
+    </div>
 
     <!-- About & Focus Areas -->
     <section class="section" id="about">
@@ -747,6 +770,7 @@
     </div>
   </div>
 
-  <script src="./script.js?v=4"></script>
+  <script src="./script.js?v=5"></script>
+  <script src="./hero3d.js?v=5"></script>
 </body>
 </html>
