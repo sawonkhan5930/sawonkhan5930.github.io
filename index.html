@@ -22,8 +22,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="./styles.css?v=5" />
-  <link rel="stylesheet" href="./hero3d.css?v=5" />
+  <link rel="stylesheet" href="./styles.css?v=6" />
+  <link rel="stylesheet" href="./hero3d.css?v=6" />
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -87,17 +87,39 @@
           <button type="button" class="disc-btn" data-disc="interior">Interior</button>
         </nav>
 
-        <!-- Center-Left 3D Spotlight Screen + Project Details -->
-        <div class="spotlight-col">
-          <div class="spotlight-screen" id="spotlight-screen" role="button" tabindex="0" aria-label="Open featured project details">
-            <div class="spotlight-media">
-              <img id="spotlight-img" src="./assets/projects/fm-bot-main.jpg" alt="FM Bot — Field-Marking Robot" />
-              <span class="spotlight-chip" id="spotlight-chip">PRJ-01</span>
+        <!-- Unified 3D Drag-to-View Arena (Spotlight + Orbit + Portrait Pedestal) -->
+        <div class="carousel-arena" id="carousel-arena" aria-label="Drag left or right to cycle projects into spotlight view">
+          <svg class="orbit-svg" viewBox="0 0 860 520" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M 212 162 C 360 15, 560 10, 620 68 C 760 80, 795 190, 775 300 C 765 385, 745 430, 700 445" fill="none" stroke="rgba(17,19,21,0.22)" stroke-width="1.4" stroke-dasharray="6 7" />
+            <ellipse cx="600" cy="278" rx="182" ry="188" fill="none" stroke="rgba(126,31,47,0.12)" stroke-width="1" stroke-dasharray="3 8" />
+          </svg>
+
+          <!-- Portrait Pedestal Hub -->
+          <div class="avatar-stack">
+            <div class="avatar-figure">
+              <img src="./assets/portrait.jpg" alt="Portrait of Emdadul Islam Shawan" width="240" height="270" />
             </div>
+            <div class="avatar-plinth">
+              <span class="plinth-role">Mechanical Engineering</span>
+              <div class="plinth-divider" aria-hidden="true"></div>
+              <span class="plinth-sub">AI Generalist</span>
+            </div>
+            <div class="plinth-shadow" aria-hidden="true"></div>
           </div>
 
+          <!-- Continuously Scaling 3D Draggable Cards -->
+          <div class="drag-cards-layer" id="drag-cards-layer"></div>
+
+          <!-- Details Panel below Active Left Spotlight -->
           <div class="spotlight-details" id="spotlight-details">
-            <div class="spotlight-kicker" id="spotlight-kicker">MECHANICAL &amp; MECHATRONICS</div>
+            <div class="spotlight-top-row">
+              <span class="spotlight-kicker" id="spotlight-kicker">MECHANICAL &amp; MECHATRONICS</span>
+              <div class="drag-step-controls">
+                <span class="drag-hint">← DRAG →</span>
+                <button type="button" class="step-btn" id="step-prev" aria-label="Previous project">‹</button>
+                <button type="button" class="step-btn" id="step-next" aria-label="Next project">›</button>
+              </div>
+            </div>
             <h1 class="spotlight-title" id="spotlight-title">FM Bot — Field-Marking Robot</h1>
             <ul class="spotlight-bullets" id="spotlight-bullets">
               <li>Autonomous playground-marking robot built with mobile app control.</li>
@@ -113,28 +135,6 @@
               <a href="#projects" class="btn btn-primary btn-sm" id="spotlight-action" data-project-id="fm-bot">Inspect Project ↗</a>
               <a href="./assets/EMDADUL_ISLAM_SHAWAN_RESUME.pdf" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">Resume PDF</a>
             </div>
-          </div>
-        </div>
-
-        <!-- Center-Right 3D Portrait Hub & Orbital Project Ring -->
-        <div class="orbit-hub" aria-label="Interactive orbiting projects around Emdadul Islam Shawan">
-          <svg class="orbit-svg" viewBox="0 0 460 460" aria-hidden="true">
-            <ellipse cx="230" cy="212" rx="184" ry="162" fill="none" stroke="rgba(17,19,21,0.22)" stroke-width="1.3" stroke-dasharray="6 7" transform="rotate(-8 230 212)" />
-            <ellipse cx="230" cy="212" rx="146" ry="122" fill="none" stroke="rgba(126,31,47,0.16)" stroke-width="1" stroke-dasharray="3 8" transform="rotate(10 230 212)" />
-          </svg>
-
-          <div class="orbit-layer" id="orbit-layer"></div>
-
-          <div class="avatar-stack">
-            <div class="avatar-figure">
-              <img src="./assets/portrait.jpg" alt="Portrait of Emdadul Islam Shawan" width="240" height="270" />
-            </div>
-            <div class="avatar-plinth">
-              <span class="plinth-role">Mechanical Engineering</span>
-              <div class="plinth-divider" aria-hidden="true"></div>
-              <span class="plinth-sub">AI Generalist</span>
-            </div>
-            <div class="plinth-shadow" aria-hidden="true"></div>
           </div>
         </div>
 
@@ -770,7 +770,7 @@
     </div>
   </div>
 
-  <script src="./script.js?v=5"></script>
-  <script src="./hero3d.js?v=5"></script>
+  <script src="./script.js?v=6"></script>
+  <script src="./hero3d.js?v=6"></script>
 </body>
 </html>

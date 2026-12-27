@@ -1,19 +1,21 @@
 /* =========================================================
-   EMDADUL DYNAMICS — Interactive 3D Hero Stage Controller
-   - Discipline rail (Content / AI / Mechanical & Mechatronics / Architecture / Interior)
-   - Elliptical 3D orbiting project ring synced with Spotlight 3D screen
-   - Mouse-driven 3D stage parallax
-   - Stacked 3D Diary/Blog deck ("Article - 01") loaded from articles.json
+   EMDADUL DYNAMICS — Drag-to-View 3D Scaling Carousel Hero
+   - NO automatic rotation!
+   - Smooth pointer/touch drag scrubs a continuous orbital curve:
+       * Drag RIGHT → LEFT: small card waiting on the side glides
+         smoothly into the left spotlight & grows to full size (1.0),
+         while the active card shrinks smoothly up to the top perch.
+       * Drag LEFT → RIGHT: small card at the top glides smoothly
+         down into the left spotlight & grows to full size (1.0).
+   - Snap-to-nearest spring easing on release
+   - Clicking any card either focuses it (if small) or opens details (if active)
    ========================================================= */
 
 (function () {
-  const stage = document.getElementById("stage-scene");
-  if (!stage) return;
+  const arena = document.getElementById("carousel-arena");
+  if (!arena) return;
 
-  const orbitLayer = document.getElementById("orbit-layer");
-  const spotlightScreen = document.getElementById("spotlight-screen");
-  const spotlightImg = document.getElementById("spotlight-img");
-  const spotlightChip = document.getElementById("spotlight-chip");
+  const cardsLayer = document.getElementById("drag-cards-layer");
   const spotlightDetails = document.getElementById("spotlight-details");
   const spotlightKicker = document.getElementById("spotlight-kicker");
   const spotlightTitle = document.getElementById("spotlight-title");
@@ -21,7 +23,6 @@
   const spotlightSkills = document.getElementById("spotlight-skills");
   const spotlightAction = document.getElementById("spotlight-action");
 
-  // Curated real portfolio items mapped to the 5 disciplines from the sketch
   const STAGE_ITEMS = {
     mechanical: [
       {
@@ -60,7 +61,7 @@
         ],
         skills: ["SolidWorks", "Full Assembly", "DFM"],
         image: "./assets/projects/filament-machine.jpg",
-        short: "Filament",
+        short: "Filament Machine",
         projectId: "filament-machine"
       },
       {
@@ -73,7 +74,7 @@
         ],
         skills: ["Automation", "SolidWorks", "Actuators"],
         image: "./assets/projects/street-cone-robot.png",
-        short: "Cone Bot",
+        short: "Cone Robot",
         projectId: "street-cone-robot"
       },
       {
@@ -86,7 +87,7 @@
         ],
         skills: ["Robotics", "SolidWorks", "Kinematics"],
         image: "./assets/projects/robotic-arm.png",
-        short: "Robot Arm",
+        short: "Robotic Arm",
         projectId: "industrial-robotic-arm"
       }
     ],
@@ -257,33 +258,135 @@
   };
 
   let activeDiscipline = "mechanical";
-  let activeIndex = 0;
-  let orbitAngle = -0.3;
-  let isHoveringOrbit = false;
-  let orbitNodes = [];
-  let currentItem = null;
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let items = STAGE_ITEMS[activeDiscipline];
+  let cardEls = [];
 
-  function renderSpotlight(item) {
-    currentItem = item;
+  // Continuous carousel position (NO auto-rotation — moves ONLY by drag/controls!)
+  let pos = 0;
+  let targetPos = 0;
+  let activeRoundedIdx = -1;
+  let snapRaf = null;
+
+  // Drag state
+  let isDragging = false;
+  let dragStartX = 0;
+  let dragStartPos = 0;
+  let dragMoved = false;
+
+  function mod(n, m) {
+    return ((n % m) + m) % m;
+  }
+
+  function lerp(a, b, t) {
+    return a + (b - a) * t;
+  }
+
+  /*
+   * Desktop orbital curve waypoints keyed by signed offset `d` from the active card:
+   *   d =  0 : FULL spotlight position on the LEFT (scale 1.0)
+   *   d = -1 : Small card at the TOP above the portrait -> drag LEFT->RIGHT pulls it down & GROWS it to 1.0!
+   *   d = +1 : Small card approaching from the RIGHT-SIDE / MID arc -> drag RIGHT->LEFT pulls it left & GROWS it to 1.0!
+   *   d = +2 : Small card on lower-right orbit
+   *   d = -2 : Small card tucked along upper-right rear arc
+   */
+  function sampleDesktopWaypoint(d, w, h) {
+    // Card base box is 390 x 248 (center-origin transform).
+    // Matching endpoints at d = -2.5 and +2.5 prevent any jump when wrapping behind the portrait.
+    const anchors = [
+      { d: -2.5, cx: w * 0.91, cy: h * 0.30, scale: 0.22, rotY: -20, op: 0.42, z: 3 },
+      { d: -2.0, cx: w * 0.85, cy: h * 0.16, scale: 0.25, rotY: -14, op: 0.65, z: 6 },
+      { d: -1.0, cx: w * 0.68, cy: h * 0.12, scale: 0.34, rotY: -4,  op: 0.96, z: 18 },
+      { d:  0.0, cx: 212,      cy: 158,      scale: 1.00, rotY: 8,   op: 1.00, z: 32 },
+      { d:  1.0, cx: w * 0.89, cy: h * 0.46, scale: 0.34, rotY: -12, op: 0.96, z: 18 },
+      { d:  2.0, cx: w * 0.88, cy: h * 0.76, scale: 0.27, rotY: -16, op: 0.80, z: 10 },
+      { d:  2.5, cx: w * 0.91, cy: h * 0.30, scale: 0.22, rotY: -20, op: 0.42, z: 3 }
+    ];
+
+    const clamped = Math.max(-2.5, Math.min(2.5, d));
+    let a = anchors[0];
+    let b = anchors[anchors.length - 1];
+    for (let i = 0; i < anchors.length - 1; i++) {
+      if (clamped >= anchors[i].d && clamped <= anchors[i + 1].d) {
+        a = anchors[i];
+        b = anchors[i + 1];
+        break;
+      }
+    }
+    const span = b.d - a.d || 1;
+    const t = (clamped - a.d) / span;
+    // Slight smooth curve on scale so growth feels dramatic and physical
+    return {
+      cx: lerp(a.cx, b.cx, t),
+      cy: lerp(a.cy, b.cy, t),
+      scale: lerp(a.scale, b.scale, t),
+      rotY: lerp(a.rotY, b.rotY, t),
+      op: lerp(a.op, b.op, t),
+      z: Math.round(lerp(a.z, b.z, t))
+    };
+  }
+
+  function sampleMobileWaypoint(d, w, h) {
+    const cx = w * 0.5 + d * w * 0.54;
+    const dist = Math.abs(d);
+    return {
+      cx,
+      cy: h * 0.5,
+      scale: Math.max(0.58, 1 - dist * 0.32),
+      rotY: -d * 18,
+      op: Math.max(0.25, 1 - dist * 0.52),
+      z: Math.round(30 - dist * 10)
+    };
+  }
+
+  function layoutCards() {
+    const n = cardEls.length;
+    if (!n) return;
+    const isMobile = window.innerWidth <= 960;
+    const box = isMobile ? cardsLayer.getBoundingClientRect() : arena.getBoundingClientRect();
+    const w = box.width || 800;
+    const h = box.height || 520;
+    const cardW = cardEls[0].offsetWidth || 390;
+    const cardH = cardEls[0].offsetHeight || 248;
+
+    const nearest = mod(Math.round(pos), n);
+
+    cardEls.forEach((el, idx) => {
+      // Shortest signed wrapped offset d in [-n/2, +n/2)
+      let d = idx - pos;
+      d = mod(d + n / 2, n) - n / 2;
+
+      const wp = isMobile ? sampleMobileWaypoint(d, w, h) : sampleDesktopWaypoint(d, w, h);
+      const tx = wp.cx - cardW / 2;
+      const ty = wp.cy - cardH / 2;
+
+      el.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) rotateY(${wp.rotY.toFixed(1)}deg) scale(${wp.scale.toFixed(3)})`;
+      el.style.opacity = wp.op.toFixed(2);
+      el.style.zIndex = String(wp.z);
+      el.classList.toggle("is-active", idx === nearest && Math.abs(d) < 0.45);
+    });
+
+    if (nearest !== activeRoundedIdx) {
+      activeRoundedIdx = nearest;
+      renderDetails(items[nearest]);
+    }
+  }
+
+  function renderDetails(item) {
+    if (!item) return;
     spotlightDetails.classList.add("is-swapping");
-
     setTimeout(() => {
-      spotlightImg.src = item.image;
-      spotlightImg.alt = item.title;
-      spotlightChip.textContent = item.code;
       spotlightKicker.textContent = item.kicker;
       spotlightTitle.textContent = item.title;
       spotlightBullets.innerHTML = item.bullets.map((b) => `<li>${b}</li>`).join("");
       spotlightSkills.innerHTML = item.skills.map((s) => `<span class="skill-orb">${s}</span>`).join("");
 
       if (item.href) {
-        const isExternalPage = item.href.includes("article.html");
+        const isPage = item.href.includes("article.html");
         spotlightAction.href = item.href;
-        spotlightAction.target = isExternalPage ? "_blank" : "";
-        spotlightAction.rel = isExternalPage ? "noopener noreferrer" : "";
+        spotlightAction.target = isPage ? "_blank" : "";
+        spotlightAction.rel = isPage ? "noopener noreferrer" : "";
         spotlightAction.dataset.projectId = "";
-        spotlightAction.textContent = isExternalPage ? "Read Post ↗" : "Explore ↗";
+        spotlightAction.textContent = isPage ? "Read Post ↗" : "Explore ↗";
       } else {
         spotlightAction.href = "#projects";
         spotlightAction.target = "";
@@ -292,10 +395,10 @@
         spotlightAction.textContent = "Inspect Project ↗";
       }
       spotlightDetails.classList.remove("is-swapping");
-    }, 110);
+    }, 90);
   }
 
-  function activateItem(item) {
+  function openItem(item) {
     if (!item) return;
     if (item.href) {
       if (item.href.startsWith("#")) {
@@ -308,85 +411,131 @@
     if (item.projectId && typeof window.openModal === "function") {
       window.openModal(item.projectId);
     } else if (item.projectId) {
-      const card = document.querySelector(`.project-card[data-id="${item.projectId}"]`);
-      if (card) card.click();
-      else document.getElementById("projects")?.scrollIntoView({ behavior: "smooth" });
+      document.querySelector(`.project-card[data-id="${item.projectId}"]`)?.click();
     }
   }
 
-  spotlightScreen.addEventListener("click", () => activateItem(currentItem));
-  spotlightScreen.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" || e.key === " ") {
-      e.preventDefault();
-      activateItem(currentItem);
+  function animateToTarget() {
+    cancelAnimationFrame(snapRaf);
+    function tick() {
+      const diff = targetPos - pos;
+      if (Math.abs(diff) < 0.002) {
+        pos = targetPos;
+        layoutCards();
+        snapRaf = null;
+        return;
+      }
+      pos += diff * 0.16;
+      layoutCards();
+      snapRaf = requestAnimationFrame(tick);
     }
+    snapRaf = requestAnimationFrame(tick);
+  }
+
+  function stepBy(delta) {
+    targetPos = Math.round(targetPos) + delta;
+    animateToTarget();
+  }
+
+  function buildCards() {
+    items = STAGE_ITEMS[activeDiscipline] || STAGE_ITEMS.mechanical;
+    cardsLayer.innerHTML = "";
+    pos = 0;
+    targetPos = 0;
+    activeRoundedIdx = -1;
+
+    cardEls = items.map((item, idx) => {
+      const el = document.createElement("div");
+      el.className = "drag-card";
+      el.setAttribute("role", "button");
+      el.setAttribute("tabindex", "0");
+      el.setAttribute("aria-label", item.title);
+      el.innerHTML = `
+        <div class="drag-card-media">
+          <img src="${item.image}" alt="${item.title}" draggable="false" />
+          <span class="drag-card-chip">${item.code}</span>
+          <span class="drag-card-label">${item.short}</span>
+        </div>
+      `;
+
+      el.addEventListener("click", () => {
+        if (dragMoved) return;
+        const n = items.length;
+        const nearest = mod(Math.round(pos), n);
+        if (idx === nearest) {
+          openItem(item);
+        } else {
+          let d = idx - Math.round(pos);
+          d = mod(d + n / 2, n) - n / 2;
+          targetPos = Math.round(pos) + d;
+          animateToTarget();
+        }
+      });
+
+      el.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openItem(item);
+        }
+      });
+
+      cardsLayer.appendChild(el);
+      return el;
+    });
+
+    layoutCards();
+  }
+
+  // Pointer drag handling (mouse + touch) — NO auto-rotate!
+  const DRAG_SENSITIVITY = 270; // px per full project step
+
+  arena.addEventListener("pointerdown", (e) => {
+    if (e.target.closest("a, button")) return;
+    isDragging = true;
+    dragMoved = false;
+    dragStartX = e.clientX;
+    dragStartPos = pos;
+    cancelAnimationFrame(snapRaf);
+    arena.classList.add("is-dragging");
   });
+
+  window.addEventListener("pointermove", (e) => {
+    if (!isDragging) return;
+    const dx = e.clientX - dragStartX;
+    if (Math.abs(dx) > 6) dragMoved = true;
+    // Right->Left (dx < 0) increases pos: pulls next small card INTO left spotlight!
+    // Left->Right (dx > 0) decreases pos: pulls top small card DOWN INTO left spotlight!
+    pos = dragStartPos - dx / DRAG_SENSITIVITY;
+    layoutCards();
+  });
+
+  function endDrag() {
+    if (!isDragging) return;
+    isDragging = false;
+    arena.classList.remove("is-dragging");
+    targetPos = Math.round(pos);
+    animateToTarget();
+    // Reset dragMoved shortly after click event fires
+    setTimeout(() => { dragMoved = false; }, 40);
+  }
+
+  window.addEventListener("pointerup", endDrag);
+  window.addEventListener("pointercancel", endDrag);
+
+  // Prev / Next step buttons
+  document.getElementById("step-prev")?.addEventListener("click", () => stepBy(-1));
+  document.getElementById("step-next")?.addEventListener("click", () => stepBy(1));
+
+  // Action button
   spotlightAction.addEventListener("click", (e) => {
     const pid = spotlightAction.dataset.projectId;
     if (pid) {
       e.preventDefault();
-      activateItem(currentItem);
+      openItem(items[mod(Math.round(pos), items.length)]);
     }
   });
 
-  function buildOrbitNodes() {
-    const items = STAGE_ITEMS[activeDiscipline] || STAGE_ITEMS.mechanical;
-    orbitLayer.innerHTML = "";
-    orbitNodes = items.map((item, idx) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = `orbit-node${idx === activeIndex ? " active" : ""}`;
-      btn.innerHTML = `
-        <img src="${item.image}" alt="" class="orbit-thumb" />
-        <span class="orbit-label">${item.short}</span>
-      `;
-      btn.setAttribute("aria-label", `Focus ${item.title}`);
-      btn.addEventListener("click", () => {
-        activeIndex = idx;
-        orbitNodes.forEach((n, i) => n.classList.toggle("active", i === idx));
-        renderSpotlight(item);
-      });
-      btn.addEventListener("mouseenter", () => { isHoveringOrbit = true; });
-      btn.addEventListener("mouseleave", () => { isHoveringOrbit = false; });
-      orbitLayer.appendChild(btn);
-      return btn;
-    });
-    renderSpotlight(items[activeIndex] || items[0]);
-    positionOrbitNodes();
-  }
-
-  function positionOrbitNodes() {
-    const total = orbitNodes.length;
-    if (!total) return;
-    const isNarrow = window.innerWidth <= 900;
-    const rx = isNarrow ? 142 : 184;
-    const ry = isNarrow ? 148 : 162;
-
-    orbitNodes.forEach((node, idx) => {
-      const theta = orbitAngle + (idx * Math.PI * 2) / total;
-      const x = Math.cos(theta) * rx;
-      const y = Math.sin(theta) * ry - 18;
-      const depth = (Math.sin(theta) + 1) / 2; // 0 = far back, 1 = front
-      const scale = 0.82 + depth * 0.28;
-      const opacity = 0.68 + depth * 0.32;
-      const zIndex = Math.round(depth * 20) + 1;
-
-      node.style.transform = `translate(calc(-50% + ${x.toFixed(1)}px), calc(-50% + ${y.toFixed(1)}px)) scale(${scale.toFixed(3)})`;
-      node.style.opacity = opacity.toFixed(2);
-      // Keep nodes behind portrait when on the top-rear arc, in front when lower-front
-      node.style.zIndex = depth > 0.56 ? String(20 + zIndex) : "5";
-    });
-  }
-
-  function animateOrbit() {
-    if (!isHoveringOrbit && !reducedMotion) {
-      orbitAngle += 0.0042;
-      positionOrbitNodes();
-    }
-    requestAnimationFrame(animateOrbit);
-  }
-
-  // Discipline buttons
+  // Discipline rail switcher
   document.querySelectorAll(".disc-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       const disc = btn.dataset.disc;
@@ -394,27 +543,11 @@
       document.querySelectorAll(".disc-btn").forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
       activeDiscipline = disc;
-      activeIndex = 0;
-      buildOrbitNodes();
+      buildCards();
     });
   });
 
-  // Mouse 3D parallax on desktop
-  const heroStage = document.querySelector(".hero-3d-stage");
-  if (heroStage && !reducedMotion) {
-    heroStage.addEventListener("mousemove", (e) => {
-      if (window.innerWidth <= 900) return;
-      const rect = heroStage.getBoundingClientRect();
-      const nx = (e.clientX - rect.left) / rect.width - 0.5;
-      const ny = (e.clientY - rect.top) / rect.height - 0.5;
-      stage.style.transform = `rotateY(${(nx * 5).toFixed(2)}deg) rotateX(${(-ny * 3.5).toFixed(2)}deg)`;
-    });
-    heroStage.addEventListener("mouseleave", () => {
-      stage.style.transform = "rotateY(0deg) rotateX(0deg)";
-    });
-  }
-
-  window.addEventListener("resize", positionOrbitNodes);
+  window.addEventListener("resize", layoutCards);
 
   // Stacked 3D Diary/Blog Deck ("Article - 01") loaded live from articles.json
   const deckFront = document.getElementById("deck-front");
@@ -462,7 +595,6 @@
       deckTitle.textContent = "Open Diary/Blog";
     });
 
-  // Boot 3D hero stage
-  buildOrbitNodes();
-  animateOrbit();
+  // Boot stationary drag-to-view 3D stage
+  buildCards();
 })();
