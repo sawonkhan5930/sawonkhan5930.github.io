@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Article — EMDADUL DYNAMICS</title>
+  <meta name="description" content="Read full engineering, robotics, CAD, and AI articles from EMDADUL DYNAMICS." />
+  <meta name="theme-color" content="#F6F5F1" />
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23111315'/%3E%3Cpath d='M16 18h20v6H23v6h11v6H23v6h14v6H16V18zm24 0h4c7.7 0 12 4.8 12 15s-4.3 15-12 15h-4V18zm7 24c3.4 0 5-2.6 5-9s-1.6-9-5-9v18z' fill='%23F6F5F1'/%3E%3Ccircle cx='52' cy='12' r='4' fill='%238B2635'/%3E%3C/svg%3E" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="./styles.css?v=3" />
+  <link rel="stylesheet" href="./articles.css?v=3" />
+</head>
+<body class="article-page-body">
+  <a class="skip-link" href="#main">Skip to article</a>
+
+  <!-- Header -->
+  <header class="site-header" id="top">
+    <div class="container header-inner">
+      <a class="brand" href="./index.html" aria-label="EMDADUL DYNAMICS home">
+        <span class="brand-mark" aria-hidden="true">ED</span>
+        <span class="brand-text">
+          <strong>EMDADUL DYNAMICS</strong>
+          <span class="brand-sub">ENG // AI // CAD</span>
+        </span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a href="./index.html">Home</a>
+        <a href="./index.html#projects">Projects</a>
+        <a href="./index.html#services">Services</a>
+        <a href="./articles.html" class="nav-active">Articles</a>
+        <a href="./index.html#contact" class="nav-cta">Contact</a>
+      </nav>
+
+      <button class="menu-toggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobile-menu">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+
+    <div class="mobile-menu" id="mobile-menu" hidden>
+      <a href="./index.html">Home</a>
+      <a href="./index.html#projects">Projects</a>
+      <a href="./index.html#services">Services</a>
+      <a href="./articles.html">Articles</a>
+      <a href="./index.html#contact">Contact</a>
+    </div>
+  </header>
+
+  <main id="main" class="article-page-main">
+    <div class="article-page-wrap">
+      <div class="article-page-toolbar">
+        <a href="./articles.html" class="btn btn-secondary btn-sm">← All Articles</a>
+        <div class="article-page-actions">
+          <button type="button" class="btn btn-secondary btn-sm" id="copy-share-btn">Copy Link</button>
+          <a href="./articles.html#studio" class="btn btn-secondary btn-sm" id="edit-article-link">Edit in Studio</a>
+        </div>
+      </div>
+
+      <article class="article-standalone" id="article-view">
+        <div class="reader-meta mono" id="art-meta">
+          <span id="art-code">LOADING...</span>
+        </div>
+
+        <h1 id="art-heading">Loading article...</h1>
+        <p class="reader-excerpt" id="art-lead"></p>
+
+        <div class="reader-author">
+          <img src="./assets/portrait.jpg" alt="Emdadul Islam Shawan" width="46" height="46" />
+          <div>
+            <strong id="art-author">Emdadul Islam Shawan</strong>
+            <span class="mono">Mechanical Engineer &amp; AI Generalist</span>
+          </div>
+        </div>
+
+        <figure class="article-hero-figure" id="art-cover-wrap" hidden>
+          <img id="art-cover" src="" alt="" />
+        </figure>
+
+        <div class="article-prose" id="art-prose"></div>
+
+        <div class="reader-tags" id="art-tags"></div>
+
+        <nav class="article-next-nav" id="art-adjacent" aria-label="More articles"></nav>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>EMDADUL DYNAMICS</strong>
+        <p class="mono">Emdadul Islam Shawan &middot; Barishal, Bangladesh</p>
+      </div>
+      <div class="footer-links mono">
+        <a href="./index.html">Portfolio</a>
+        <a href="./articles.html">Articles</a>
+        <a href="./assets/EMDADUL_ISLAM_SHAWAN_RESUME.pdf" target="_blank" rel="noopener noreferrer">Resume</a>
+        <a href="#top">Top ↑</a>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
+
+  <script src="./articles-lib.js?v=3"></script>
+  <script src="./article.js?v=3"></script>
+</body>
+</html>

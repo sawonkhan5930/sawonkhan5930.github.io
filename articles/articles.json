@@ -1,5 +1,20 @@
 [
   {
+    "code": "ART-03",
+    "slug": "impact-of-ai-in-mechanical-engineering",
+    "title": "Impact of AI in Mechanical Engineering",
+    "category": "AI & Automation",
+    "date": "2026-12-27",
+    "author": "Emdadul Islam Shawan",
+    "readTime": "5 min read",
+    "featured": true,
+    "cover": "./articles/images/ai-mech-cover.jpg",
+    "coverAlt": "CNC-machined aerospace aluminum bracket sculpted with AI generative design on a drafting sheet",
+    "excerpt": "How generative design, AI-accelerated simulation, computer vision inspection, and predictive maintenance are transforming mechanical engineering from concept to shop floor.",
+    "tags": ["AI", "Mechanical Engineering", "Generative Design", "FEA", "Smart Manufacturing"],
+    "file": "./articles/posts/impact-of-ai-in-mechanical-engineering.md"
+  },
+  {
     "code": "ART-01",
     "slug": "inside-fm-bot-autonomous-field-marking-robot",
     "title": "Inside FM Bot: Designing an Autonomous Field-Marking Robot with SolidWorks & Arduino",
@@ -7,7 +22,7 @@
     "date": "2026-12-20",
     "author": "Emdadul Islam Shawan",
     "readTime": "4 min read",
-    "featured": true,
+    "featured": false,
     "cover": "./assets/projects/fm-bot-main.jpg",
     "coverAlt": "SolidWorks 3D assembly of the FM Bot autonomous field-marking robot",
     "excerpt": "How we integrated SolidWorks mechanical design, Arduino motor control, IR sensing, and Bluetooth mobile app control to build a field-marking robot from scratch.",
