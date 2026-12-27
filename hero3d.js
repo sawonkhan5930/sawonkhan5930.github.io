@@ -516,11 +516,11 @@
         el.classList.toggle("is-active", idx === nearest && dist < 0.42);
       });
     } else {
-      // Generous TRUE circular/elliptical orbit centered around portrait pedestal
+      // Generous TRUE circular/elliptical orbit centered cleanly around the enlarged right-shifted portrait
       const rx = Math.min(315, w * 0.345);
-      const ry = Math.min(182, h * 0.335);
-      const ox = Math.max(rx + 28, Math.min(w - rx - 52, w * 0.575));
-      const oy = 216;
+      const ry = Math.min(188, h * 0.345);
+      const ox = Math.max(rx + 28, Math.min(w - rx - 34, w * 0.65));
+      const oy = 220;
 
       drawOrbitSvg(ox, oy, rx, ry, w, h);
 
