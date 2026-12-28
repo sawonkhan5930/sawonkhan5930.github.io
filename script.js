@@ -186,13 +186,15 @@ const PROJECTS = [
     category: "systems",
     categoryLabel: "AI & Systems",
     featured: true,
-    summary: "Adaptive PDF compressor with a browser web UI, desktop GUI, and CLI that targets a strict file size limit (KB/MB).",
+    tryUrl: "./tools/pdf-compressor/",
+    summary: "Adaptive PDF compressor with a live browser app, desktop GUI, and CLI that targets a strict file size limit (KB/MB).",
     details:
-      "Built a 3-stage adaptive PDF compression utility in Python (PyMuPDF + Pillow) that automatically hits user-defined target size limits while maximizing readability. Starts with lossless cleanup, binary-searches embedded image scale and JPEG quality to keep vector text selectable, and falls back to adaptive page rasterization only when tight size limits require it. Ships with a drag-and-drop local browser interface, batch ZIP export, Tkinter GUI, and CLI.",
+      "Built a 3-stage adaptive PDF compression utility in Python (PyMuPDF + Pillow) and an interactive browser edition (pdf.js + pdf-lib) that automatically hits user-defined target size limits while maximizing readability. Starts with lossless cleanup, binary-searches quality settings to fit strictly under the size cap, and exports directly in your browser or locally via desktop GUI & CLI.",
     images: ["./assets/projects/pdf-compressor.png"],
     alt: "Browser web interface of the PDF Size-Limit Compressor showing drag-and-drop upload, size limit presets, and compression controls",
     tags: ["Python", "PyMuPDF", "Web UI", "Adaptive Compression", "CLI & GUI"],
     links: [
+      { label: "Try Live App", url: "./tools/pdf-compressor/", primary: true },
       { label: "GitHub Repository", url: "https://github.com/sawonkhan5930/pdf-size-limit-compressor" }
     ]
   }
@@ -252,7 +254,7 @@ function renderProjects(filter) {
         : `<img src="${p.images[0]}" alt="${p.alt}" loading="lazy" />`;
 
       return `
-        <button class="project-card${wideClass}" type="button" data-id="${p.id}" aria-label="Inspect project: ${p.title}">
+        <article class="project-card${wideClass}" role="button" tabindex="0" data-id="${p.id}" aria-label="Inspect project: ${p.title}">
           <div class="project-media">
             ${mediaHtml}
             <span class="project-badge">${p.code}</span>
@@ -264,16 +266,29 @@ function renderProjects(filter) {
             <p>${p.summary}</p>
             <div class="project-foot mono">
               <span>${p.tags.slice(0, 2).join(" &middot; ")}</span>
-              <span>Inspect ↗</span>
+              <span class="project-foot-actions">
+                ${p.tryUrl ? `<a class="project-try-btn" href="${p.tryUrl}" target="_blank" rel="noopener noreferrer">Try ↗</a>` : ""}
+                <span>Inspect ↗</span>
+              </span>
             </div>
           </div>
-        </button>
+        </article>
       `;
     })
     .join("");
 
+  grid.querySelectorAll(".project-try-btn").forEach((link) => {
+    link.addEventListener("click", (e) => e.stopPropagation());
+  });
+
   grid.querySelectorAll(".project-card").forEach((card) => {
     card.addEventListener("click", () => openModal(card.dataset.id));
+    card.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        openModal(card.dataset.id);
+      }
+    });
   });
 }
 
@@ -348,7 +363,7 @@ function populateModal(project) {
   modalLinks.innerHTML = (project.links || [])
     .map(
       (l) =>
-        `<a href="${l.url}" target="_blank" rel="noopener noreferrer"><span>${l.label}</span><span>↗</span></a>`
+        `<a class="${l.primary ? "modal-link-primary" : ""}" href="${l.url}" target="_blank" rel="noopener noreferrer"><span>${l.label}</span><span>↗</span></a>`
     )
     .join("");
 }

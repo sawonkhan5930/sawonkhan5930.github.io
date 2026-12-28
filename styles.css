@@ -352,6 +352,17 @@ button, input, select, textarea {
   background: #fff;
 }
 
+.btn-try {
+  background: var(--cobalt, #1d4ed8);
+  color: #fff;
+  box-shadow: 0 8px 20px rgba(29, 78, 216, 0.22);
+}
+
+.btn-try:hover {
+  background: #1e40af;
+  color: #fff;
+}
+
 .btn-ghost {
   background: transparent;
   color: var(--ink);
@@ -899,6 +910,30 @@ button, input, select, textarea {
 .project-foot span:last-child {
   color: var(--ink);
   font-weight: 600;
+}
+
+.project-foot-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.project-try-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.22rem 0.62rem;
+  border-radius: 6px;
+  background: var(--cobalt, #1d4ed8);
+  color: #fff !important;
+  font-weight: 600;
+  font-size: 0.72rem;
+  text-decoration: none;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.project-try-btn:hover {
+  background: #1e40af;
+  transform: translateY(-1px);
 }
 
 /* Built-in Notion Workspace Graphic for PRJ-10 */
@@ -1704,6 +1739,17 @@ button, input, select, textarea {
 
 .modal-links a:hover {
   border-color: var(--cobalt);
+}
+
+.modal-links a.modal-link-primary {
+  background: var(--cobalt, #1d4ed8);
+  border-color: var(--cobalt, #1d4ed8);
+  color: #fff;
+}
+
+.modal-links a.modal-link-primary:hover {
+  background: #1e40af;
+  border-color: #1e40af;
 }
 
 .modal-nav {

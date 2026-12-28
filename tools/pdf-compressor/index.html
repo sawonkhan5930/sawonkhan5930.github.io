@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PDF Size-Limit Compressor — Live Tool | EMDADUL DYNAMICS</title>
+  <meta name="description" content="Free browser-based PDF compressor that shrinks PDFs to fit within an exact target KB or MB limit locally on your device." />
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-2: #1a2540;
+      --border: #283553;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #172554 0%, var(--bg) 52%);
+      color: var(--text);
+      padding: 24px 18px 48px;
+    }
+
+    .container { max-width: 860px; margin: 0 auto; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .top-link {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 9px;
+      transition: all 0.15s ease;
+    }
+
+    .top-link:hover { color: var(--text); border-color: var(--accent); }
+
+    header { margin-bottom: 20px; }
+    h1 { margin: 0; font-size: 1.75rem; font-weight: 700; letter-spacing: -0.02em; }
+    .subtitle { margin: 6px 0 0; color: var(--muted); font-size: 0.95rem; }
+
+    .privacy-badge {
+      display: inline-block;
+      margin-top: 8px;
+      font-size: 0.78rem;
+      color: #7dd3fc;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .steps-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .step-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .step-pill.active {
+      border-color: var(--accent);
+      color: var(--text);
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .step-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 0.78rem;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 600;
+      margin: 0 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .dropzone {
+      border: 2px dashed #334155;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.55);
+      padding: 32px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .drop-icon { font-size: 2rem; margin-bottom: 8px; display: block; }
+    .drop-main { font-size: 1.05rem; font-weight: 600; margin-bottom: 4px; }
+    .drop-sub { color: var(--muted); font-size: 0.88rem; margin-bottom: 14px; }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+    }
+
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-secondary:hover:not(:disabled) { background: #233256; }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #2563eb);
+      color: #ffffff;
+      padding: 13px 24px;
+      font-size: 1rem;
+      width: 100%;
+    }
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); }
+    .btn-success { background: var(--success); color: #052e16; padding: 8px 14px; font-size: 0.86rem; }
+    .btn-success:hover:not(:disabled) { filter: brightness(1.08); }
+    .btn-ghost { background: transparent; color: var(--muted); padding: 6px 10px; font-size: 0.82rem; }
+    .btn-ghost:hover:not(:disabled) { color: var(--text); background: var(--surface-2); }
+
+    .settings-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 18px; }
+    .size-row { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; }
+
+    input[type="number"], select {
+      background: #0b1222;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+      font-size: 1rem;
+      outline: none;
+    }
+    input[type="number"]:focus, select:focus { border-color: var(--accent); }
+    .size-input { width: 130px; font-weight: 700; }
+
+    .presets { display: flex; flex-wrap: wrap; gap: 7px; }
+    .preset-btn {
+      background: #0b1222;
+      color: var(--accent);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .preset-btn:hover, .preset-btn.selected {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    .mode-select { width: 100%; margin-bottom: 10px; font-size: 0.92rem; }
+    .checkbox-row {
+      display: flex; align-items: center; gap: 8px;
+      color: var(--muted); font-size: 0.86rem; cursor: pointer; user-select: none;
+    }
+    .checkbox-row input { accent-color: var(--accent); width: 16px; height: 16px; }
+    .actions-bar { margin-top: 14px; }
+
+    .file-list { display: flex; flex-direction: column; gap: 10px; }
+    .empty-state { color: var(--muted); text-align: center; padding: 14px 0 4px; font-size: 0.9rem; }
+
+    .file-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 12px 14px;
+    }
+
+    .file-top {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap;
+    }
+    .file-meta { min-width: 0; flex: 1; }
+    .file-name { font-weight: 600; font-size: 0.95rem; word-break: break-word; }
+    .file-sub {
+      margin-top: 3px; font-size: 0.83rem; color: var(--muted);
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    }
+
+    .badge {
+      display: inline-block; padding: 2px 8px; border-radius: 999px;
+      font-size: 0.76rem; font-weight: 600;
+    }
+    .badge-ok { background: rgba(34, 197, 94, 0.16); color: #4ade80; }
+    .badge-warn { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
+    .badge-err { background: rgba(239, 68, 68, 0.18); color: #f87171; }
+    .badge-run { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; }
+
+    .progress-track {
+      height: 6px; background: #0b1222; border-radius: 999px;
+      overflow: hidden; margin-top: 10px;
+    }
+    .progress-fill {
+      height: 100%; background: linear-gradient(90deg, var(--accent), #60a5fa);
+      width: 0%; transition: width 0.2s ease;
+    }
+
+    @media (max-width: 720px) {
+      .steps-bar { grid-template-columns: repeat(2, 1fr); }
+      .settings-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav class="topbar">
+      <a class="top-link" href="../../#projects">← Back to Portfolio</a>
+      <a class="top-link" href="https://github.com/sawonkhan5930/pdf-size-limit-compressor" target="_blank" rel="noopener noreferrer">GitHub Repo (Desktop + CLI) ↗</a>
+    </nav>
+
+    <header>
+      <h1>PDF Size-Limit Compressor</h1>
+      <p class="subtitle">Upload PDFs, set your exact target limit, compress, and download.</p>
+      <span class="privacy-badge">🔒 100% private — runs directly in your browser (files are never uploaded to any server)</span>
+    </header>
+
+    <div class="steps-bar">
+      <div class="step-pill active" id="step1"><span class="step-num">1</span> Upload PDF</div>
+      <div class="step-pill active" id="step2"><span class="step-num">2</span> Set Size Limit</div>
+      <div class="step-pill" id="step3"><span class="step-num">3</span> Compress</div>
+      <div class="step-pill" id="step4"><span class="step-num">4</span> Download</div>
+    </div>
+
+    <section class="card">
+      <div class="card-title">
+        <span>1. Upload PDF(s)</span>
+        <button class="btn btn-ghost" id="clearAllBtn" style="display:none;">Clear all</button>
+      </div>
+      <div class="dropzone" id="dropzone">
+        <span class="drop-icon">📄</span>
+        <div class="drop-main">Drag &amp; drop PDF files here</div>
+        <div class="drop-sub">or click to choose one or more PDF files from your device</div>
+        <button type="button" class="btn btn-secondary" id="browseBtn">Choose PDF File(s)</button>
+        <input type="file" id="fileInput" accept=".pdf,application/pdf" multiple hidden />
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-title"><span>2. Set Size Limit &amp; Options</span></div>
+      <div class="settings-grid">
+        <div>
+          <div class="size-row">
+            <input type="number" id="sizeValue" class="size-input" min="1" step="any" value="500" />
+            <select id="sizeUnit">
+              <option value="KB" selected>KB</option>
+              <option value="MB">MB</option>
+            </select>
+          </div>
+          <div class="presets" id="presets">
+            <button type="button" class="preset-btn" data-val="100" data-unit="KB">100 KB</button>
+            <button type="button" class="preset-btn" data-val="200" data-unit="KB">200 KB</button>
+            <button type="button" class="preset-btn selected" data-val="500" data-unit="KB">500 KB</button>
+            <button type="button" class="preset-btn" data-val="1" data-unit="MB">1 MB</button>
+            <button type="button" class="preset-btn" data-val="2" data-unit="MB">2 MB</button>
+            <button type="button" class="preset-btn" data-val="5" data-unit="MB">5 MB</button>
+          </div>
+        </div>
+
+        <div>
+          <select id="modeSelect" class="mode-select" title="Compression mode">
+            <option value="auto" selected>Auto — Lossless first, adaptive rasterize if needed</option>
+            <option value="lossless">Lossless Only — Preserve selectable text</option>
+            <option value="rasterize">Maximum Compression — Rasterize pages</option>
+          </select>
+          <label class="checkbox-row">
+            <input type="checkbox" id="autoDownload" />
+            <span>Auto-download compressed PDF when finished</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="actions-bar">
+        <button type="button" class="btn btn-primary" id="compressBtn" disabled>Compress PDF</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-title">
+        <span>3. Progress &amp; Download</span>
+        <span id="summaryText" style="font-size:0.84rem; color:var(--muted); font-weight:400;"></span>
+      </div>
+      <div class="file-list" id="fileList">
+        <div class="empty-state">No PDF files added yet.</div>
+      </div>
+    </section>
+  </div>
+
+  <script src="./vendor/pdf-lib.min.js"></script>
+  <script src="./vendor/pdf.min.js"></script>
+  <script src="./compressor.js"></script>
+  <script>
+    (function () {
+      const { compressPdfFile, formatBytes, parseTargetBytes } = window.ClientPdfCompressor;
+
+      const fileInput = document.getElementById("fileInput");
+      const dropzone = document.getElementById("dropzone");
+      const browseBtn = document.getElementById("browseBtn");
+      const clearAllBtn = document.getElementById("clearAllBtn");
+      const sizeValue = document.getElementById("sizeValue");
+      const sizeUnit = document.getElementById("sizeUnit");
+      const presetsEl = document.getElementById("presets");
+      const modeSelect = document.getElementById("modeSelect");
+      const autoDownloadEl = document.getElementById("autoDownload");
+      const compressBtn = document.getElementById("compressBtn");
+      const fileListEl = document.getElementById("fileList");
+      const summaryText = document.getElementById("summaryText");
+      const step3 = document.getElementById("step3");
+      const step4 = document.getElementById("step4");
+
+      let items = [];
+      let isRunning = false;
+
+      function escapeHtml(str) {
+        const div = document.createElement("div");
+        div.textContent = str;
+        return div.innerHTML;
+      }
+
+      function revokeUrls() {
+        for (const it of items) {
+          if (it.downloadUrl) URL.revokeObjectURL(it.downloadUrl);
+        }
+      }
+
+      function syncPresetHighlight() {
+        const v = sizeValue.value.trim();
+        const u = sizeUnit.value;
+        presetsEl.querySelectorAll(".preset-btn").forEach((btn) => {
+          btn.classList.toggle("selected", btn.dataset.val === v && btn.dataset.unit === u);
+        });
+      }
+
+      presetsEl.addEventListener("click", (e) => {
+        const btn = e.target.closest(".preset-btn");
+        if (!btn) return;
+        sizeValue.value = btn.dataset.val;
+        sizeUnit.value = btn.dataset.unit;
+        syncPresetHighlight();
+      });
+      sizeValue.addEventListener("input", syncPresetHighlight);
+      sizeUnit.addEventListener("change", syncPresetHighlight);
+
+      browseBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        fileInput.click();
+      });
+      dropzone.addEventListener("click", () => fileInput.click());
+
+      dropzone.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        dropzone.classList.add("dragover");
+      });
+      dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+      dropzone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        dropzone.classList.remove("dragover");
+        addFiles(e.dataTransfer.files);
+      });
+
+      fileInput.addEventListener("change", () => {
+        addFiles(fileInput.files);
+        fileInput.value = "";
+      });
+
+      clearAllBtn.addEventListener("click", () => {
+        if (isRunning) return;
+        revokeUrls();
+        items = [];
+        render();
+      });
+
+      function addFiles(fileList) {
+        if (!fileList || isRunning) return;
+        const existing = new Set(items.map((it) => `${it.file.name}:${it.file.size}`));
+        let added = 0;
+        for (const file of fileList) {
+          if (!file.name.toLowerCase().endsWith(".pdf") && file.type !== "application/pdf") continue;
+          const key = `${file.name}:${file.size}`;
+          if (existing.has(key)) continue;
+          existing.add(key);
+          items.push({
+            id: Math.random().toString(36).slice(2, 10),
+            file,
+            status: "ready",
+            progress: 0,
+            message: "",
+            result: null,
+            error: null,
+            cancelled: false,
+            downloadUrl: null,
+          });
+          added++;
+        }
+        if (added > 0) render();
+      }
+
+      window.removePdfItem = function (id) {
+        if (isRunning) return;
+        const target = items.find((x) => x.id === id);
+        if (target?.downloadUrl) URL.revokeObjectURL(target.downloadUrl);
+        items = items.filter((x) => x.id !== id);
+        render();
+      };
+
+      window.cancelPdfItem = function (id) {
+        const target = items.find((x) => x.id === id);
+        if (target) target.cancelled = true;
+      };
+
+      function triggerDownload(url, filename) {
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      }
+
+      function render() {
+        clearAllBtn.style.display = items.length > 0 && !isRunning ? "inline-flex" : "none";
+        compressBtn.disabled = isRunning || items.length === 0;
+        compressBtn.textContent = isRunning
+          ? "Compressing..."
+          : items.length > 1
+            ? `Compress ${items.length} PDFs`
+            : "Compress PDF";
+
+        if (items.length === 0) {
+          fileListEl.innerHTML = `<div class="empty-state">No PDF files added yet.</div>`;
+          summaryText.textContent = "";
+          step3.classList.remove("active");
+          step4.classList.remove("active");
+          return;
+        }
+
+        const anyRunning = items.some((x) => x.status === "running");
+        const anyDone = items.some((x) => x.status === "done");
+        step3.classList.toggle("active", anyRunning || anyDone);
+        step4.classList.toggle("active", anyDone);
+
+        fileListEl.innerHTML = items.map((it) => {
+          const origStr = formatBytes(it.file.size);
+          let badge = "";
+          let sub = `Original: ${origStr}`;
+          let action = "";
+          let showBar = false;
+
+          if (it.status === "ready") {
+            action = `<button class="btn btn-ghost" onclick="removePdfItem('${it.id}')">Remove</button>`;
+          } else if (it.status === "running") {
+            showBar = true;
+            badge = `<span class="badge badge-run">${escapeHtml(it.message || "Compressing...")}</span>`;
+            action = `<button class="btn btn-ghost" onclick="cancelPdfItem('${it.id}')">Cancel</button>`;
+          } else if (it.status === "done" && it.result) {
+            const r = it.result;
+            const pct = r.originalSize > 0
+              ? Math.max(0, (1 - r.finalSize / r.originalSize) * 100).toFixed(1)
+              : "0.0";
+            badge = r.metTarget
+              ? `<span class="badge badge-ok">Within limit · -${pct}%</span>`
+              : `<span class="badge badge-warn">Minimum possible · -${pct}%</span>`;
+            sub = `${origStr} → <strong>${escapeHtml(formatBytes(r.finalSize))}</strong> (${escapeHtml(r.strategy)})`;
+            const outName = it.file.name.replace(/\.pdf$/i, "") + "_compressed.pdf";
+            action = `<a class="btn btn-success" href="${it.downloadUrl}" download="${escapeHtml(outName)}">Download PDF</a>`;
+          } else if (it.status === "cancelled") {
+            badge = `<span class="badge badge-warn">Cancelled</span>`;
+            action = `<button class="btn btn-ghost" onclick="removePdfItem('${it.id}')">Remove</button>`;
+          } else if (it.status === "error") {
+            badge = `<span class="badge badge-err">${escapeHtml(it.error || "Failed")}</span>`;
+            action = `<button class="btn btn-ghost" onclick="removePdfItem('${it.id}')">Remove</button>`;
+          }
+
+          return `
+            <div class="file-item">
+              <div class="file-top">
+                <div class="file-meta">
+                  <div class="file-name">${escapeHtml(it.file.name)}</div>
+                  <div class="file-sub">${sub} ${badge}</div>
+                </div>
+                <div>${action}</div>
+              </div>
+              ${showBar ? `<div class="progress-track"><div class="progress-fill" style="width:${Math.max(8, it.progress)}%"></div></div>` : ""}
+            </div>
+          `;
+        }).join("");
+      }
+
+      compressBtn.addEventListener("click", async () => {
+        let targetBytes;
+        try {
+          targetBytes = parseTargetBytes(sizeValue.value, sizeUnit.value);
+        } catch (err) {
+          alert(err.message);
+          return;
+        }
+
+        const mode = modeSelect.value;
+        isRunning = true;
+        summaryText.textContent = `Target limit: ${sizeValue.value} ${sizeUnit.value}`;
+        render();
+
+        for (const it of items) {
+          if (it.downloadUrl) {
+            URL.revokeObjectURL(it.downloadUrl);
+            it.downloadUrl = null;
+          }
+          it.status = "running";
+          it.progress = 5;
+          it.message = "Starting...";
+          it.error = null;
+          it.cancelled = false;
+          render();
+
+          try {
+            const res = await compressPdfFile(
+              it.file,
+              targetBytes,
+              mode,
+              (step, total, msg) => {
+                it.progress = Math.round((step / Math.max(1, total)) * 100);
+                it.message = msg;
+                render();
+              },
+              () => it.cancelled
+            );
+            it.result = res;
+            it.downloadUrl = URL.createObjectURL(new Blob([res.bytes], { type: "application/pdf" }));
+            it.status = "done";
+            render();
+
+            if (autoDownloadEl.checked) {
+              const outName = it.file.name.replace(/\.pdf$/i, "") + "_compressed.pdf";
+              triggerDownload(it.downloadUrl, outName);
+            }
+          } catch (err) {
+            if (err?.message === "CANCELLED") {
+              it.status = "cancelled";
+            } else {
+              it.status = "error";
+              it.error = err?.message || "Compression failed";
+            }
+            render();
+          }
+        }
+
+        isRunning = false;
+        const okCount = items.filter((x) => x.status === "done").length;
+        summaryText.textContent = `Completed ${okCount}/${items.length} · Target: ${sizeValue.value} ${sizeUnit.value}`;
+        render();
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>

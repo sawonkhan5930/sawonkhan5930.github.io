@@ -22,6 +22,7 @@
   const spotlightBullets = document.getElementById("spotlight-bullets");
   const spotlightSkills = document.getElementById("spotlight-skills");
   const spotlightAction = document.getElementById("spotlight-action");
+  const spotlightTry = document.getElementById("spotlight-try");
 
   const DISCIPLINE_ORDER = ["content", "ai", "mechanical", "architecture", "interior"];
 
@@ -105,7 +106,8 @@
         skills: ["Python", "PyMuPDF", "Web App", "CLI"],
         image: "./assets/projects/pdf-compressor.png",
         short: "PDF Tool",
-        projectId: "pdf-size-limit-compressor"
+        projectId: "pdf-size-limit-compressor",
+        tryUrl: "./tools/pdf-compressor/"
       },
       {
         code: "ART-03",
@@ -629,6 +631,15 @@
       .map((s, i) => `<span class="skill-orb pixel-pop" style="animation-delay:${(i * 0.055 + 0.08).toFixed(3)}s">${s}</span>`)
       .join("");
 
+    if (spotlightTry) {
+      if (item.tryUrl) {
+        spotlightTry.href = item.tryUrl;
+        spotlightTry.hidden = false;
+      } else {
+        spotlightTry.hidden = true;
+      }
+    }
+
     if (item.href) {
       const isPage = item.href.includes("article.html");
       spotlightAction.href = item.href;
@@ -647,6 +658,15 @@
 
   function openItem(item) {
     if (!item) return;
+    if (spotlightTry) {
+      if (item.tryUrl) {
+        spotlightTry.href = item.tryUrl;
+        spotlightTry.hidden = false;
+      } else {
+        spotlightTry.hidden = true;
+      }
+    }
+
     if (item.href) {
       if (item.href.startsWith("#")) {
         document.querySelector(item.href)?.scrollIntoView({ behavior: "smooth" });
