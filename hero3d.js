@@ -98,12 +98,12 @@
       {
         code: "PRJ-11",
         kicker: "AI & SYSTEMS TOOL",
-        title: "PDF Size-Limit Compressor",
+        title: "PDF & Photo Size-Limit Compressor",
         bullets: [
-          "Browser web UI, desktop GUI & CLI targeting exact KB/MB limits.",
-          "3-stage adaptive binary search keeps text sharp whenever possible."
+          "Live browser app, desktop GUI & CLI for PDFs and photos (KB/MB limits).",
+          "Adaptive binary search maximizes sharpness while staying under target."
         ],
-        skills: ["Python", "PyMuPDF", "Web App", "CLI"],
+        skills: ["Python", "PyMuPDF", "PDF & Photo", "Web App"],
         image: "./assets/projects/pdf-compressor.png",
         short: "PDF Tool",
         projectId: "pdf-size-limit-compressor",

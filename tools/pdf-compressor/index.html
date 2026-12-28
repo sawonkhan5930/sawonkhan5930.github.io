@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PDF Size-Limit Compressor — Live Tool | EMDADUL DYNAMICS</title>
-  <meta name="description" content="Free browser-based PDF compressor that shrinks PDFs to fit within an exact target KB or MB limit locally on your device." />
+  <title>PDF &amp; Photo Size-Limit Compressor — Live Tool | EMDADUL DYNAMICS</title>
+  <meta name="description" content="Free browser-based PDF and Photo compressor that shrinks files to fit within an exact target KB or MB limit locally on your device." />
   <style>
     :root {
       --bg: #0b1120;
@@ -55,7 +55,7 @@
 
     .top-link:hover { color: var(--text); border-color: var(--accent); }
 
-    header { margin-bottom: 20px; }
+    header { margin-bottom: 18px; }
     h1 { margin: 0; font-size: 1.75rem; font-weight: 700; letter-spacing: -0.02em; }
     .subtitle { margin: 6px 0 0; color: var(--muted); font-size: 0.95rem; }
 
@@ -68,6 +68,42 @@
       border: 1px solid rgba(56, 189, 248, 0.28);
       padding: 4px 10px;
       border-radius: 999px;
+    }
+
+    /* Tool Mode Switcher */
+    .mode-tabs {
+      display: inline-grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px;
+      gap: 4px;
+      margin-bottom: 16px;
+    }
+
+    .mode-tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.94rem;
+      font-weight: 600;
+      padding: 10px 20px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .mode-tab:hover { color: var(--text); }
+
+    .mode-tab.active {
+      background: linear-gradient(135deg, var(--accent), #2563eb);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(56, 189, 248, 0.25);
     }
 
     .steps-bar {
@@ -131,7 +167,7 @@
       border: 2px dashed #334155;
       border-radius: 12px;
       background: rgba(15, 23, 42, 0.55);
-      padding: 32px 20px;
+      padding: 30px 20px;
       text-align: center;
       cursor: pointer;
       transition: all 0.18s ease;
@@ -231,6 +267,13 @@
       display: flex; align-items: center; justify-content: space-between;
       gap: 12px; flex-wrap: wrap;
     }
+    .file-left {
+      display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1;
+    }
+    .file-thumb {
+      width: 46px; height: 46px; border-radius: 8px; object-fit: cover;
+      border: 1px solid var(--border); background: #0b1222; flex-shrink: 0;
+    }
     .file-meta { min-width: 0; flex: 1; }
     .file-name { font-weight: 600; font-size: 0.95rem; word-break: break-word; }
     .file-sub {
@@ -270,13 +313,18 @@
     </nav>
 
     <header>
-      <h1>PDF Size-Limit Compressor</h1>
-      <p class="subtitle">Upload PDFs, set your exact target limit, compress, and download.</p>
+      <h1>PDF &amp; Photo Size-Limit Compressor</h1>
+      <p class="subtitle">Upload PDFs or photos, set your exact target size limit, compress, and download.</p>
       <span class="privacy-badge">🔒 100% private — runs directly in your browser (files are never uploaded to any server)</span>
     </header>
 
+    <div class="mode-tabs" role="tablist" aria-label="Compressor type">
+      <button type="button" class="mode-tab active" id="tabPdf" role="tab" aria-selected="true">📄 PDF Compressor</button>
+      <button type="button" class="mode-tab" id="tabPhoto" role="tab" aria-selected="false">🖼️ Photo Compressor</button>
+    </div>
+
     <div class="steps-bar">
-      <div class="step-pill active" id="step1"><span class="step-num">1</span> Upload PDF</div>
+      <div class="step-pill active" id="step1"><span class="step-num">1</span> <span id="step1Label">Upload PDF</span></div>
       <div class="step-pill active" id="step2"><span class="step-num">2</span> Set Size Limit</div>
       <div class="step-pill" id="step3"><span class="step-num">3</span> Compress</div>
       <div class="step-pill" id="step4"><span class="step-num">4</span> Download</div>
@@ -284,13 +332,13 @@
 
     <section class="card">
       <div class="card-title">
-        <span>1. Upload PDF(s)</span>
+        <span id="uploadCardTitle">1. Upload PDF(s)</span>
         <button class="btn btn-ghost" id="clearAllBtn" style="display:none;">Clear all</button>
       </div>
       <div class="dropzone" id="dropzone">
-        <span class="drop-icon">📄</span>
-        <div class="drop-main">Drag &amp; drop PDF files here</div>
-        <div class="drop-sub">or click to choose one or more PDF files from your device</div>
+        <span class="drop-icon" id="dropIcon">📄</span>
+        <div class="drop-main" id="dropMain">Drag &amp; drop PDF files here</div>
+        <div class="drop-sub" id="dropSub">or click to choose one or more PDF files from your device</div>
         <button type="button" class="btn btn-secondary" id="browseBtn">Choose PDF File(s)</button>
         <input type="file" id="fileInput" accept=".pdf,application/pdf" multiple hidden />
       </div>
@@ -308,24 +356,30 @@
             </select>
           </div>
           <div class="presets" id="presets">
+            <button type="button" class="preset-btn" data-val="50" data-unit="KB">50 KB</button>
             <button type="button" class="preset-btn" data-val="100" data-unit="KB">100 KB</button>
             <button type="button" class="preset-btn" data-val="200" data-unit="KB">200 KB</button>
             <button type="button" class="preset-btn selected" data-val="500" data-unit="KB">500 KB</button>
             <button type="button" class="preset-btn" data-val="1" data-unit="MB">1 MB</button>
             <button type="button" class="preset-btn" data-val="2" data-unit="MB">2 MB</button>
-            <button type="button" class="preset-btn" data-val="5" data-unit="MB">5 MB</button>
           </div>
         </div>
 
         <div>
-          <select id="modeSelect" class="mode-select" title="Compression mode">
+          <select id="pdfModeSelect" class="mode-select" title="PDF compression mode">
             <option value="auto" selected>Auto — Lossless first, adaptive rasterize if needed</option>
             <option value="lossless">Lossless Only — Preserve selectable text</option>
             <option value="rasterize">Maximum Compression — Rasterize pages</option>
           </select>
+          <select id="photoFormatSelect" class="mode-select" title="Photo output format" style="display:none;">
+            <option value="auto" selected>Output: Auto (JPEG / WebP for transparency)</option>
+            <option value="jpeg">Output: JPEG (.jpg) — Best compatibility</option>
+            <option value="webp">Output: WebP (.webp) — Smallest + transparency</option>
+            <option value="png">Output: PNG (.png) — Lossless resize</option>
+          </select>
           <label class="checkbox-row">
             <input type="checkbox" id="autoDownload" />
-            <span>Auto-download compressed PDF when finished</span>
+            <span id="autoDownloadLabel">Auto-download compressed file when finished</span>
           </label>
         </div>
       </div>
@@ -341,7 +395,7 @@
         <span id="summaryText" style="font-size:0.84rem; color:var(--muted); font-weight:400;"></span>
       </div>
       <div class="file-list" id="fileList">
-        <div class="empty-state">No PDF files added yet.</div>
+        <div class="empty-state" id="emptyState">No PDF files added yet.</div>
       </div>
     </section>
   </div>
@@ -351,7 +405,15 @@
   <script src="./compressor.js"></script>
   <script>
     (function () {
-      const { compressPdfFile, formatBytes, parseTargetBytes } = window.ClientPdfCompressor;
+      const { compressPdfFile, compressPhotoFile, formatBytes, parseTargetBytes } = window.ClientPdfCompressor;
+
+      const tabPdf = document.getElementById("tabPdf");
+      const tabPhoto = document.getElementById("tabPhoto");
+      const step1Label = document.getElementById("step1Label");
+      const uploadCardTitle = document.getElementById("uploadCardTitle");
+      const dropIcon = document.getElementById("dropIcon");
+      const dropMain = document.getElementById("dropMain");
+      const dropSub = document.getElementById("dropSub");
 
       const fileInput = document.getElementById("fileInput");
       const dropzone = document.getElementById("dropzone");
@@ -360,7 +422,8 @@
       const sizeValue = document.getElementById("sizeValue");
       const sizeUnit = document.getElementById("sizeUnit");
       const presetsEl = document.getElementById("presets");
-      const modeSelect = document.getElementById("modeSelect");
+      const pdfModeSelect = document.getElementById("pdfModeSelect");
+      const photoFormatSelect = document.getElementById("photoFormatSelect");
       const autoDownloadEl = document.getElementById("autoDownload");
       const compressBtn = document.getElementById("compressBtn");
       const fileListEl = document.getElementById("fileList");
@@ -368,6 +431,7 @@
       const step3 = document.getElementById("step3");
       const step4 = document.getElementById("step4");
 
+      let activeTool = "pdf"; // "pdf" | "photo"
       let items = [];
       let isRunning = false;
 
@@ -380,8 +444,57 @@
       function revokeUrls() {
         for (const it of items) {
           if (it.downloadUrl) URL.revokeObjectURL(it.downloadUrl);
+          if (it.thumbUrl) URL.revokeObjectURL(it.thumbUrl);
         }
       }
+
+      function isPdfFile(file) {
+        return file.name.toLowerCase().endsWith(".pdf") || file.type === "application/pdf";
+      }
+
+      function isPhotoFile(file) {
+        return file.type.startsWith("image/") || /\.(jpe?g|png|webp|bmp|gif|avif)$/i.test(file.name);
+      }
+
+      function setTool(tool) {
+        if (isRunning || activeTool === tool) return;
+        activeTool = tool;
+        revokeUrls();
+        items = [];
+
+        const isPdf = tool === "pdf";
+        tabPdf.classList.toggle("active", isPdf);
+        tabPdf.setAttribute("aria-selected", String(isPdf));
+        tabPhoto.classList.toggle("active", !isPdf);
+        tabPhoto.setAttribute("aria-selected", String(!isPdf));
+
+        step1Label.textContent = isPdf ? "Upload PDF" : "Upload Photo";
+        uploadCardTitle.textContent = isPdf ? "1. Upload PDF(s)" : "1. Upload Photo(s)";
+        dropIcon.textContent = isPdf ? "📄" : "🖼️";
+        dropMain.textContent = isPdf ? "Drag & drop PDF files here" : "Drag & drop photos here";
+        dropSub.textContent = isPdf
+          ? "or click to choose one or more PDF files from your device"
+          : "Supports JPG, PNG, WebP, BMP, GIF — click to choose photo(s)";
+        browseBtn.textContent = isPdf ? "Choose PDF File(s)" : "Choose Photo(s)";
+        fileInput.accept = isPdf ? ".pdf,application/pdf" : "image/*,.jpg,.jpeg,.png,.webp,.bmp,.gif,.avif";
+
+        pdfModeSelect.style.display = isPdf ? "block" : "none";
+        photoFormatSelect.style.display = isPdf ? "none" : "block";
+
+        // Helpful default size when switching to photo (200 KB) vs PDF (500 KB)
+        if (!isPdf && sizeValue.value === "500" && sizeUnit.value === "KB") {
+          sizeValue.value = "200";
+          syncPresetHighlight();
+        } else if (isPdf && sizeValue.value === "200" && sizeUnit.value === "KB") {
+          sizeValue.value = "500";
+          syncPresetHighlight();
+        }
+
+        render();
+      }
+
+      tabPdf.addEventListener("click", () => setTool("pdf"));
+      tabPhoto.addEventListener("click", () => setTool("photo"));
 
       function syncPresetHighlight() {
         const v = sizeValue.value.trim();
@@ -432,16 +545,29 @@
 
       function addFiles(fileList) {
         if (!fileList || isRunning) return;
+        const arr = Array.from(fileList);
+        // Auto-switch tab if queue is empty and user dropped the opposite supported type
+        if (items.length === 0 && arr.length > 0) {
+          if (activeTool === "pdf" && !isPdfFile(arr[0]) && isPhotoFile(arr[0])) {
+            setTool("photo");
+          } else if (activeTool === "photo" && !isPhotoFile(arr[0]) && isPdfFile(arr[0])) {
+            setTool("pdf");
+          }
+        }
+
         const existing = new Set(items.map((it) => `${it.file.name}:${it.file.size}`));
         let added = 0;
-        for (const file of fileList) {
-          if (!file.name.toLowerCase().endsWith(".pdf") && file.type !== "application/pdf") continue;
+        for (const file of arr) {
+          const ok = activeTool === "pdf" ? isPdfFile(file) : isPhotoFile(file);
+          if (!ok) continue;
           const key = `${file.name}:${file.size}`;
           if (existing.has(key)) continue;
           existing.add(key);
           items.push({
             id: Math.random().toString(36).slice(2, 10),
             file,
+            kind: activeTool,
+            thumbUrl: activeTool === "photo" ? URL.createObjectURL(file) : null,
             status: "ready",
             progress: 0,
             message: "",
@@ -455,15 +581,16 @@
         if (added > 0) render();
       }
 
-      window.removePdfItem = function (id) {
+      window.removeCompItem = function (id) {
         if (isRunning) return;
         const target = items.find((x) => x.id === id);
         if (target?.downloadUrl) URL.revokeObjectURL(target.downloadUrl);
+        if (target?.thumbUrl) URL.revokeObjectURL(target.thumbUrl);
         items = items.filter((x) => x.id !== id);
         render();
       };
 
-      window.cancelPdfItem = function (id) {
+      window.cancelCompItem = function (id) {
         const target = items.find((x) => x.id === id);
         if (target) target.cancelled = true;
       };
@@ -477,17 +604,24 @@
         a.remove();
       }
 
+      function buildOutName(it) {
+        const stem = it.file.name.replace(/\.[^.]+$/, "");
+        const ext = it.result?.ext || (it.kind === "pdf" ? "pdf" : "jpg");
+        return `${stem}_compressed.${ext}`;
+      }
+
       function render() {
+        const noun = activeTool === "pdf" ? "PDF" : "Photo";
         clearAllBtn.style.display = items.length > 0 && !isRunning ? "inline-flex" : "none";
         compressBtn.disabled = isRunning || items.length === 0;
         compressBtn.textContent = isRunning
           ? "Compressing..."
           : items.length > 1
-            ? `Compress ${items.length} PDFs`
-            : "Compress PDF";
+            ? `Compress ${items.length} ${noun}s`
+            : `Compress ${noun}`;
 
         if (items.length === 0) {
-          fileListEl.innerHTML = `<div class="empty-state">No PDF files added yet.</div>`;
+          fileListEl.innerHTML = `<div class="empty-state">No ${noun.toLowerCase()} files added yet.</div>`;
           summaryText.textContent = "";
           step3.classList.remove("active");
           step4.classList.remove("active");
@@ -507,11 +641,11 @@
           let showBar = false;
 
           if (it.status === "ready") {
-            action = `<button class="btn btn-ghost" onclick="removePdfItem('${it.id}')">Remove</button>`;
+            action = `<button class="btn btn-ghost" onclick="removeCompItem('${it.id}')">Remove</button>`;
           } else if (it.status === "running") {
             showBar = true;
             badge = `<span class="badge badge-run">${escapeHtml(it.message || "Compressing...")}</span>`;
-            action = `<button class="btn btn-ghost" onclick="cancelPdfItem('${it.id}')">Cancel</button>`;
+            action = `<button class="btn btn-ghost" onclick="cancelCompItem('${it.id}')">Cancel</button>`;
           } else if (it.status === "done" && it.result) {
             const r = it.result;
             const pct = r.originalSize > 0
@@ -521,22 +655,33 @@
               ? `<span class="badge badge-ok">Within limit · -${pct}%</span>`
               : `<span class="badge badge-warn">Minimum possible · -${pct}%</span>`;
             sub = `${origStr} → <strong>${escapeHtml(formatBytes(r.finalSize))}</strong> (${escapeHtml(r.strategy)})`;
-            const outName = it.file.name.replace(/\.pdf$/i, "") + "_compressed.pdf";
-            action = `<a class="btn btn-success" href="${it.downloadUrl}" download="${escapeHtml(outName)}">Download PDF</a>`;
+            const outName = buildOutName(it);
+            const btnText = it.kind === "pdf" ? "Download PDF" : "Download Photo";
+            action = `<a class="btn btn-success" href="${it.downloadUrl}" download="${escapeHtml(outName)}">${btnText}</a>`;
           } else if (it.status === "cancelled") {
             badge = `<span class="badge badge-warn">Cancelled</span>`;
-            action = `<button class="btn btn-ghost" onclick="removePdfItem('${it.id}')">Remove</button>`;
+            action = `<button class="btn btn-ghost" onclick="removeCompItem('${it.id}')">Remove</button>`;
           } else if (it.status === "error") {
             badge = `<span class="badge badge-err">${escapeHtml(it.error || "Failed")}</span>`;
-            action = `<button class="btn btn-ghost" onclick="removePdfItem('${it.id}')">Remove</button>`;
+            action = `<button class="btn btn-ghost" onclick="removeCompItem('${it.id}')">Remove</button>`;
           }
+
+          const previewUrl = (it.status === "done" && it.kind === "photo" && it.downloadUrl)
+            ? it.downloadUrl
+            : it.thumbUrl;
+          const thumbHtml = previewUrl
+            ? `<img class="file-thumb" src="${previewUrl}" alt="" />`
+            : "";
 
           return `
             <div class="file-item">
               <div class="file-top">
-                <div class="file-meta">
-                  <div class="file-name">${escapeHtml(it.file.name)}</div>
-                  <div class="file-sub">${sub} ${badge}</div>
+                <div class="file-left">
+                  ${thumbHtml}
+                  <div class="file-meta">
+                    <div class="file-name">${escapeHtml(it.file.name)}</div>
+                    <div class="file-sub">${sub} ${badge}</div>
+                  </div>
                 </div>
                 <div>${action}</div>
               </div>
@@ -555,7 +700,8 @@
           return;
         }
 
-        const mode = modeSelect.value;
+        const pdfMode = pdfModeSelect.value;
+        const photoFmt = photoFormatSelect.value;
         isRunning = true;
         summaryText.textContent = `Target limit: ${sizeValue.value} ${sizeUnit.value}`;
         render();
@@ -573,25 +719,22 @@
           render();
 
           try {
-            const res = await compressPdfFile(
-              it.file,
-              targetBytes,
-              mode,
-              (step, total, msg) => {
-                it.progress = Math.round((step / Math.max(1, total)) * 100);
-                it.message = msg;
-                render();
-              },
-              () => it.cancelled
-            );
+            const onProg = (step, total, msg) => {
+              it.progress = Math.round((step / Math.max(1, total)) * 100);
+              it.message = msg;
+              render();
+            };
+            const res = it.kind === "photo"
+              ? await compressPhotoFile(it.file, targetBytes, photoFmt, onProg, () => it.cancelled)
+              : await compressPdfFile(it.file, targetBytes, pdfMode, onProg, () => it.cancelled);
+
             it.result = res;
-            it.downloadUrl = URL.createObjectURL(new Blob([res.bytes], { type: "application/pdf" }));
+            it.downloadUrl = URL.createObjectURL(new Blob([res.bytes], { type: res.mime }));
             it.status = "done";
             render();
 
             if (autoDownloadEl.checked) {
-              const outName = it.file.name.replace(/\.pdf$/i, "") + "_compressed.pdf";
-              triggerDownload(it.downloadUrl, outName);
+              triggerDownload(it.downloadUrl, buildOutName(it));
             }
           } catch (err) {
             if (err?.message === "CANCELLED") {

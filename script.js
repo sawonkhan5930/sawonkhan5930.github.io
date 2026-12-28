@@ -182,17 +182,17 @@ const PROJECTS = [
   {
     id: "pdf-size-limit-compressor",
     code: "PRJ-11",
-    title: "PDF Size-Limit Compressor",
+    title: "PDF & Photo Size-Limit Compressor",
     category: "systems",
     categoryLabel: "AI & Systems",
     featured: true,
     tryUrl: "./tools/pdf-compressor/",
-    summary: "Adaptive PDF compressor with a live browser app, desktop GUI, and CLI that targets a strict file size limit (KB/MB).",
+    summary: "Adaptive PDF and photo compressor with a live browser app, desktop GUI, and CLI that targets a strict file size limit (KB/MB).",
     details:
-      "Built a 3-stage adaptive PDF compression utility in Python (PyMuPDF + Pillow) and an interactive browser edition (pdf.js + pdf-lib) that automatically hits user-defined target size limits while maximizing readability. Starts with lossless cleanup, binary-searches quality settings to fit strictly under the size cap, and exports directly in your browser or locally via desktop GUI & CLI.",
+      "Built a 3-stage adaptive PDF and photo compression tool in Python (PyMuPDF + Pillow) plus a 100% client-side browser edition (pdf.js + pdf-lib + Canvas). Automatically hits user-defined KB/MB size limits while maximizing visual quality—performing lossless cleanup, binary-searching quality/scale settings, and letting visitors compress PDFs or photos (JPG, PNG, WebP) directly in their browser.",
     images: ["./assets/projects/pdf-compressor.png"],
-    alt: "Browser web interface of the PDF Size-Limit Compressor showing drag-and-drop upload, size limit presets, and compression controls",
-    tags: ["Python", "PyMuPDF", "Web UI", "Adaptive Compression", "CLI & GUI"],
+    alt: "Browser web interface of the PDF and Photo Size-Limit Compressor showing drag-and-drop upload, size limit presets, and compression controls",
+    tags: ["Python", "PyMuPDF", "PDF & Photo", "Web App", "CLI & GUI"],
     links: [
       { label: "Try Live App", url: "./tools/pdf-compressor/", primary: true },
       { label: "GitHub Repository", url: "https://github.com/sawonkhan5930/pdf-size-limit-compressor" }
