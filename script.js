@@ -186,7 +186,6 @@ const PROJECTS = [
     category: "systems",
     categoryLabel: "AI & Systems",
     featured: true,
-    tryUrl: "./tools/pdf-compressor/",
     summary: "Adaptive PDF and photo compressor with a live browser app, desktop GUI, and CLI that targets a strict file size limit (KB/MB).",
     details:
       "Built a 3-stage adaptive PDF and photo compression tool in Python (PyMuPDF + Pillow) plus a 100% client-side browser edition (pdf.js + pdf-lib + Canvas). Automatically hits user-defined KB/MB size limits while maximizing visual quality—performing lossless cleanup, binary-searching quality/scale settings, and letting visitors compress PDFs or photos (JPG, PNG, WebP) directly in their browser.",
@@ -195,7 +194,7 @@ const PROJECTS = [
     tags: ["Python", "PyMuPDF", "PDF & Photo", "Web App", "CLI & GUI"],
     links: [
       { label: "Try Live App", url: "./tools/pdf-compressor/", primary: true },
-      { label: "GitHub Repository", url: "https://github.com/sawonkhan5930/pdf-size-limit-compressor" }
+      { label: "See on GitHub", url: "https://github.com/sawonkhan5930/pdf-size-limit-compressor" }
     ]
   }
 ];
@@ -254,7 +253,7 @@ function renderProjects(filter) {
         : `<img src="${p.images[0]}" alt="${p.alt}" loading="lazy" />`;
 
       return `
-        <article class="project-card${wideClass}" role="button" tabindex="0" data-id="${p.id}" aria-label="Inspect project: ${p.title}">
+        <button class="project-card${wideClass}" type="button" data-id="${p.id}" aria-label="Inspect project: ${p.title}">
           <div class="project-media">
             ${mediaHtml}
             <span class="project-badge">${p.code}</span>
@@ -266,29 +265,16 @@ function renderProjects(filter) {
             <p>${p.summary}</p>
             <div class="project-foot mono">
               <span>${p.tags.slice(0, 2).join(" &middot; ")}</span>
-              <span class="project-foot-actions">
-                ${p.tryUrl ? `<a class="project-try-btn" href="${p.tryUrl}" target="_blank" rel="noopener noreferrer">Try ↗</a>` : ""}
-                <span>Inspect ↗</span>
-              </span>
+              <span>Inspect ↗</span>
             </div>
           </div>
-        </article>
+        </button>
       `;
     })
     .join("");
 
-  grid.querySelectorAll(".project-try-btn").forEach((link) => {
-    link.addEventListener("click", (e) => e.stopPropagation());
-  });
-
   grid.querySelectorAll(".project-card").forEach((card) => {
     card.addEventListener("click", () => openModal(card.dataset.id));
-    card.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        openModal(card.dataset.id);
-      }
-    });
   });
 }
 
@@ -360,7 +346,9 @@ function populateModal(project) {
   }
 
   modalTags.innerHTML = project.tags.map((t) => `<span class="tag">${t}</span>`).join("");
-  modalLinks.innerHTML = (project.links || [])
+  const linksList = project.links || [];
+  modalLinks.classList.toggle("modal-links-side", linksList.some((l) => l.primary));
+  modalLinks.innerHTML = linksList
     .map(
       (l) =>
         `<a class="${l.primary ? "modal-link-primary" : ""}" href="${l.url}" target="_blank" rel="noopener noreferrer"><span>${l.label}</span><span>↗</span></a>`
