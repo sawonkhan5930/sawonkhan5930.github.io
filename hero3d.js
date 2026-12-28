@@ -95,6 +95,19 @@
     ],
     ai: [
       {
+        code: "PRJ-11",
+        kicker: "AI & SYSTEMS TOOL",
+        title: "PDF Size-Limit Compressor",
+        bullets: [
+          "Browser web UI, desktop GUI & CLI targeting exact KB/MB limits.",
+          "3-stage adaptive binary search keeps text sharp whenever possible."
+        ],
+        skills: ["Python", "PyMuPDF", "Web App", "CLI"],
+        image: "./assets/projects/pdf-compressor.png",
+        short: "PDF Tool",
+        projectId: "pdf-size-limit-compressor"
+      },
+      {
         code: "ART-03",
         kicker: "AI & ENGINEERING",
         title: "Impact of AI in Mechanical Engineering",

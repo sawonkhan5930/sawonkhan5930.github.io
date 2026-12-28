@@ -178,6 +178,23 @@ const PROJECTS = [
     links: [
       { label: "View on Notion", url: "https://emdaduldynamics.notion.site/Custom-Workspace-for-Content-Creator-28bfc786a7ea8146a5bffb9a2b75b64d?pvs=25" }
     ]
+  },
+  {
+    id: "pdf-size-limit-compressor",
+    code: "PRJ-11",
+    title: "PDF Size-Limit Compressor",
+    category: "systems",
+    categoryLabel: "AI & Systems",
+    featured: true,
+    summary: "Adaptive PDF compressor with a browser web UI, desktop GUI, and CLI that targets a strict file size limit (KB/MB).",
+    details:
+      "Built a 3-stage adaptive PDF compression utility in Python (PyMuPDF + Pillow) that automatically hits user-defined target size limits while maximizing readability. Starts with lossless cleanup, binary-searches embedded image scale and JPEG quality to keep vector text selectable, and falls back to adaptive page rasterization only when tight size limits require it. Ships with a drag-and-drop local browser interface, batch ZIP export, Tkinter GUI, and CLI.",
+    images: ["./assets/projects/pdf-compressor.png"],
+    alt: "Browser web interface of the PDF Size-Limit Compressor showing drag-and-drop upload, size limit presets, and compression controls",
+    tags: ["Python", "PyMuPDF", "Web UI", "Adaptive Compression", "CLI & GUI"],
+    links: [
+      { label: "GitHub Repository", url: "https://github.com/sawonkhan5930/pdf-size-limit-compressor" }
+    ]
   }
 ];
 
