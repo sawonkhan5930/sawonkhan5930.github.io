@@ -757,6 +757,28 @@
   document.getElementById("step-prev")?.addEventListener("click", () => stepBy(-1));
   document.getElementById("step-next")?.addEventListener("click", () => stepBy(1));
 
+  // Mouse-wheel scroll feature on the full-view project card & spotlight details
+  let projectWheelLock = 0;
+  function handleProjectWheel(e) {
+    if (Math.abs(e.deltaY) < 4 && Math.abs(e.deltaX) < 4) return;
+    e.preventDefault();
+    const now = Date.now();
+    if (now - projectWheelLock < 260) return;
+    projectWheelLock = now;
+    const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+    stepBy(delta > 0 ? 1 : -1);
+  }
+
+  arena.addEventListener(
+    "wheel",
+    (e) => {
+      if (e.target.closest(".drag-card.is-active, .spotlight-details")) {
+        handleProjectWheel(e);
+      }
+    },
+    { passive: false }
+  );
+
   spotlightAction.addEventListener("click", (e) => {
     const pid = spotlightAction.dataset.projectId;
     if (pid) {
