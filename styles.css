@@ -104,16 +104,18 @@ button, input, select, textarea {
 }
 
 /* =========================================================
-   Header & Navigation
+   Header & Navigation (Pure Transparent Floating Bar)
    ========================================================= */
 .site-header {
-  position: sticky;
+  position: absolute;
   top: 0;
-  z-index: 100;
-  background: rgba(246, 245, 241, 0.88);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border-bottom: 1px solid var(--line);
+  left: 0;
+  right: 0;
+  z-index: 120;
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-bottom: none;
 }
 
 .header-inner {
@@ -127,7 +129,7 @@ button, input, select, textarea {
 .brand {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.72rem;
 }
 
 .brand-mark {
@@ -166,6 +168,7 @@ button, input, select, textarea {
   font-family: var(--font-display);
   font-size: 0.95rem;
   letter-spacing: 0.05em;
+  color: var(--ink);
 }
 
 .brand-sub {
@@ -179,27 +182,57 @@ button, input, select, textarea {
 .site-nav {
   display: flex;
   align-items: center;
-  gap: 1.65rem;
+  gap: 1.45rem;
   font-size: 0.9rem;
-  font-weight: 500;
+  font-weight: 600;
   color: var(--ink-soft);
+}
+
+.site-nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: transparent;
+  padding: 0.25rem 0.1rem;
+  position: relative;
+  transition: color 0.18s ease, transform 0.18s ease;
 }
 
 .site-nav a:hover {
   color: var(--ink);
+  transform: translateY(-1px);
 }
 
+.nav-icon {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 17px;
+  display: block;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.site-nav a:hover .nav-icon {
+  transform: scale(1.15) rotate(-5deg);
+}
+
+.nav-icon-projects { color: var(--cobalt); }
+.nav-icon-skills   { color: var(--accent); }
+.nav-icon-blog     { color: #0f766e; }
+
 .site-nav .nav-cta {
-  padding: 0.5rem 1.05rem;
-  border-radius: 999px;
-  background: var(--ink);
-  color: var(--bg);
-  transition: background 0.2s ease, transform 0.2s ease;
+  color: var(--accent);
+  font-weight: 700;
+  background: transparent;
+  padding: 0.25rem 0.1rem;
+  border-radius: 0;
+  border-bottom: 2px solid rgba(126, 31, 47, 0.4);
+  transition: color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
 }
 
 .site-nav .nav-cta:hover {
-  background: var(--accent);
-  color: #fff;
+  background: transparent;
+  color: var(--ink);
+  border-bottom-color: var(--ink);
   transform: translateY(-1px);
 }
 
@@ -208,13 +241,13 @@ button, input, select, textarea {
   flex-direction: column;
   justify-content: center;
   gap: 5px;
-  width: 40px;
-  height: 40px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--surface);
+  width: 38px;
+  height: 38px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
   cursor: pointer;
-  padding: 0 9px;
+  padding: 0 7px;
 }
 
 .menu-toggle span {
@@ -228,7 +261,8 @@ button, input, select, textarea {
 
 .mobile-menu {
   border-top: 1px solid var(--line);
-  background: var(--bg);
+  background: rgba(246, 245, 241, 0.96);
+  backdrop-filter: blur(12px);
   padding: 1rem 1.25rem 1.25rem;
   display: flex;
   flex-direction: column;
